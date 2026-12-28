@@ -1,0 +1,32 @@
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Segredos e variáveis de ambiente
+.env
+.env.local
+
+# Logs locais
+logs/*.log
+logs/*.jsonl
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# IDE / OS / Office lock files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.xlsx
+~$*.pptx

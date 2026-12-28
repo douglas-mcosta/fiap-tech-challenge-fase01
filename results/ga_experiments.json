@@ -1,0 +1,1140 @@
+{
+  "logistic_regression": [
+    {
+      "model_name": "logistic_regression",
+      "config": {
+        "experiment_id": "exp1_conservador",
+        "population_size": 20,
+        "generations": 20,
+        "mutation_rate": 0.05,
+        "crossover_rate": 0.8,
+        "elitism_count": 1,
+        "selection_method": "roulette",
+        "tournament_size": 2,
+        "random_state": 42
+      },
+      "best_chromosome": {
+        "C": 0.30585,
+        "penalty": "l2",
+        "solver": "liblinear",
+        "class_weight": null,
+        "tol": 0.000137969,
+        "threshold": 0.5946
+      },
+      "best_fitness": 0.9829,
+      "validation_metrics": {
+        "accuracy": 0.9912,
+        "precision": 1.0,
+        "recall": 0.9767,
+        "f1": 0.9882,
+        "roc_auc": 0.9964,
+        "matriz_confusao": {
+          "vn": 71,
+          "fp": 0,
+          "fn": 1,
+          "vp": 42
+        }
+      },
+      "duration_seconds": 12.698,
+      "history": [
+        {
+          "generation": 1,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9274,
+          "std_fitness": 0.0779
+        },
+        {
+          "generation": 2,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.925,
+          "std_fitness": 0.0664
+        },
+        {
+          "generation": 3,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9372,
+          "std_fitness": 0.0527
+        },
+        {
+          "generation": 4,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9324,
+          "std_fitness": 0.0677
+        },
+        {
+          "generation": 5,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.8596,
+          "std_fitness": 0.2614
+        },
+        {
+          "generation": 6,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9432,
+          "std_fitness": 0.0413
+        },
+        {
+          "generation": 7,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9513,
+          "std_fitness": 0.0252
+        },
+        {
+          "generation": 8,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9451,
+          "std_fitness": 0.0497
+        },
+        {
+          "generation": 9,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9515,
+          "std_fitness": 0.049
+        },
+        {
+          "generation": 10,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9602,
+          "std_fitness": 0.0171
+        },
+        {
+          "generation": 11,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9599,
+          "std_fitness": 0.0211
+        },
+        {
+          "generation": 12,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9626,
+          "std_fitness": 0.0198
+        },
+        {
+          "generation": 13,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9703,
+          "std_fitness": 0.0105
+        },
+        {
+          "generation": 14,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9731,
+          "std_fitness": 0.0102
+        },
+        {
+          "generation": 15,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9706,
+          "std_fitness": 0.0104
+        },
+        {
+          "generation": 16,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9682,
+          "std_fitness": 0.0112
+        },
+        {
+          "generation": 17,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.969,
+          "std_fitness": 0.0124
+        },
+        {
+          "generation": 18,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9685,
+          "std_fitness": 0.0112
+        },
+        {
+          "generation": 19,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9632,
+          "std_fitness": 0.0102
+        },
+        {
+          "generation": 20,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9666,
+          "std_fitness": 0.0107
+        }
+      ]
+    },
+    {
+      "model_name": "logistic_regression",
+      "config": {
+        "experiment_id": "exp2_balanceado",
+        "population_size": 35,
+        "generations": 25,
+        "mutation_rate": 0.15,
+        "crossover_rate": 0.85,
+        "elitism_count": 2,
+        "selection_method": "tournament",
+        "tournament_size": 3,
+        "random_state": 42
+      },
+      "best_chromosome": {
+        "C": 0.875388,
+        "penalty": "l2",
+        "solver": "saga",
+        "class_weight": null,
+        "tol": 0.000496958,
+        "threshold": 0.6622
+      },
+      "best_fitness": 0.9829,
+      "validation_metrics": {
+        "accuracy": 0.9912,
+        "precision": 1.0,
+        "recall": 0.9767,
+        "f1": 0.9882,
+        "roc_auc": 0.9961,
+        "matriz_confusao": {
+          "vn": 71,
+          "fp": 0,
+          "fn": 1,
+          "vp": 42
+        }
+      },
+      "duration_seconds": 55.88,
+      "history": [
+        {
+          "generation": 1,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.8816,
+          "std_fitness": 0.206
+        },
+        {
+          "generation": 2,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9644,
+          "std_fitness": 0.0101
+        },
+        {
+          "generation": 3,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9696,
+          "std_fitness": 0.0067
+        },
+        {
+          "generation": 4,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9722,
+          "std_fitness": 0.0038
+        },
+        {
+          "generation": 5,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9649,
+          "std_fitness": 0.0408
+        },
+        {
+          "generation": 6,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9725,
+          "std_fitness": 0.0071
+        },
+        {
+          "generation": 7,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9725,
+          "std_fitness": 0.0067
+        },
+        {
+          "generation": 8,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9725,
+          "std_fitness": 0.0084
+        },
+        {
+          "generation": 9,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9751,
+          "std_fitness": 0.009
+        },
+        {
+          "generation": 10,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9765,
+          "std_fitness": 0.0083
+        },
+        {
+          "generation": 11,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9752,
+          "std_fitness": 0.0088
+        },
+        {
+          "generation": 12,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9739,
+          "std_fitness": 0.0102
+        },
+        {
+          "generation": 13,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9738,
+          "std_fitness": 0.0114
+        },
+        {
+          "generation": 14,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.971,
+          "std_fitness": 0.0152
+        },
+        {
+          "generation": 15,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9749,
+          "std_fitness": 0.0087
+        },
+        {
+          "generation": 16,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9725,
+          "std_fitness": 0.0159
+        },
+        {
+          "generation": 17,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9726,
+          "std_fitness": 0.0121
+        },
+        {
+          "generation": 18,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9748,
+          "std_fitness": 0.0069
+        },
+        {
+          "generation": 19,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9651,
+          "std_fitness": 0.0674
+        },
+        {
+          "generation": 20,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9668,
+          "std_fitness": 0.0387
+        },
+        {
+          "generation": 21,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9766,
+          "std_fitness": 0.0083
+        },
+        {
+          "generation": 22,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9738,
+          "std_fitness": 0.0131
+        },
+        {
+          "generation": 23,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.975,
+          "std_fitness": 0.0111
+        },
+        {
+          "generation": 24,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9763,
+          "std_fitness": 0.0088
+        },
+        {
+          "generation": 25,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9764,
+          "std_fitness": 0.0083
+        }
+      ]
+    },
+    {
+      "model_name": "logistic_regression",
+      "config": {
+        "experiment_id": "exp3_exploratorio",
+        "population_size": 50,
+        "generations": 30,
+        "mutation_rate": 0.25,
+        "crossover_rate": 0.9,
+        "elitism_count": 3,
+        "selection_method": "tournament",
+        "tournament_size": 4,
+        "random_state": 42
+      },
+      "best_chromosome": {
+        "C": 0.336547,
+        "penalty": "l2",
+        "solver": "liblinear",
+        "class_weight": null,
+        "tol": 0.000799564,
+        "threshold": 0.6317
+      },
+      "best_fitness": 0.9829,
+      "validation_metrics": {
+        "accuracy": 0.9912,
+        "precision": 1.0,
+        "recall": 0.9767,
+        "f1": 0.9882,
+        "roc_auc": 0.9964,
+        "matriz_confusao": {
+          "vn": 71,
+          "fp": 0,
+          "fn": 1,
+          "vp": 42
+        }
+      },
+      "duration_seconds": 45.89,
+      "history": [
+        {
+          "generation": 1,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.8787,
+          "std_fitness": 0.2104
+        },
+        {
+          "generation": 2,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9643,
+          "std_fitness": 0.0136
+        },
+        {
+          "generation": 3,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.969,
+          "std_fitness": 0.0081
+        },
+        {
+          "generation": 4,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9691,
+          "std_fitness": 0.0092
+        },
+        {
+          "generation": 5,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9688,
+          "std_fitness": 0.012
+        },
+        {
+          "generation": 6,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9677,
+          "std_fitness": 0.0104
+        },
+        {
+          "generation": 7,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9709,
+          "std_fitness": 0.0089
+        },
+        {
+          "generation": 8,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9711,
+          "std_fitness": 0.0137
+        },
+        {
+          "generation": 9,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9724,
+          "std_fitness": 0.0101
+        },
+        {
+          "generation": 10,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9668,
+          "std_fitness": 0.0196
+        },
+        {
+          "generation": 11,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9699,
+          "std_fitness": 0.0096
+        },
+        {
+          "generation": 12,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9634,
+          "std_fitness": 0.0398
+        },
+        {
+          "generation": 13,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9698,
+          "std_fitness": 0.0183
+        },
+        {
+          "generation": 14,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9556,
+          "std_fitness": 0.1043
+        },
+        {
+          "generation": 15,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9634,
+          "std_fitness": 0.0225
+        },
+        {
+          "generation": 16,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9731,
+          "std_fitness": 0.0084
+        },
+        {
+          "generation": 17,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9686,
+          "std_fitness": 0.0119
+        },
+        {
+          "generation": 18,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9676,
+          "std_fitness": 0.0114
+        },
+        {
+          "generation": 19,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9709,
+          "std_fitness": 0.0087
+        },
+        {
+          "generation": 20,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9705,
+          "std_fitness": 0.0112
+        },
+        {
+          "generation": 21,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9694,
+          "std_fitness": 0.0106
+        },
+        {
+          "generation": 22,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9676,
+          "std_fitness": 0.0254
+        },
+        {
+          "generation": 23,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9702,
+          "std_fitness": 0.0131
+        },
+        {
+          "generation": 24,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9674,
+          "std_fitness": 0.0169
+        },
+        {
+          "generation": 25,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9712,
+          "std_fitness": 0.0113
+        },
+        {
+          "generation": 26,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9688,
+          "std_fitness": 0.013
+        },
+        {
+          "generation": 27,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9675,
+          "std_fitness": 0.0376
+        },
+        {
+          "generation": 28,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9685,
+          "std_fitness": 0.0108
+        },
+        {
+          "generation": 29,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9689,
+          "std_fitness": 0.0172
+        },
+        {
+          "generation": 30,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9679,
+          "std_fitness": 0.0118
+        }
+      ]
+    }
+  ],
+  "knn": [
+    {
+      "model_name": "knn",
+      "config": {
+        "experiment_id": "exp1_conservador",
+        "population_size": 20,
+        "generations": 20,
+        "mutation_rate": 0.05,
+        "crossover_rate": 0.8,
+        "elitism_count": 1,
+        "selection_method": "roulette",
+        "tournament_size": 2,
+        "random_state": 42
+      },
+      "best_chromosome": {
+        "n_neighbors": 1,
+        "weights": "uniform",
+        "metric": "minkowski",
+        "p": 5,
+        "leaf_size": 36,
+        "threshold": 0.3882
+      },
+      "best_fitness": 0.9723,
+      "validation_metrics": {
+        "accuracy": 0.9737,
+        "precision": 0.9545,
+        "recall": 0.9767,
+        "f1": 0.9655,
+        "roc_auc": 0.9743,
+        "matriz_confusao": {
+          "vn": 69,
+          "fp": 2,
+          "fn": 1,
+          "vp": 42
+        }
+      },
+      "duration_seconds": 10.615,
+      "history": [
+        {
+          "generation": 1,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9405,
+          "std_fitness": 0.0197
+        },
+        {
+          "generation": 2,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9457,
+          "std_fitness": 0.0127
+        },
+        {
+          "generation": 3,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9536,
+          "std_fitness": 0.0122
+        },
+        {
+          "generation": 4,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.953,
+          "std_fitness": 0.0132
+        },
+        {
+          "generation": 5,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9501,
+          "std_fitness": 0.0166
+        },
+        {
+          "generation": 6,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9481,
+          "std_fitness": 0.0165
+        },
+        {
+          "generation": 7,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9456,
+          "std_fitness": 0.0192
+        },
+        {
+          "generation": 8,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9515,
+          "std_fitness": 0.0159
+        },
+        {
+          "generation": 9,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9504,
+          "std_fitness": 0.0109
+        },
+        {
+          "generation": 10,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9526,
+          "std_fitness": 0.0115
+        },
+        {
+          "generation": 11,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9546,
+          "std_fitness": 0.0128
+        },
+        {
+          "generation": 12,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9562,
+          "std_fitness": 0.0129
+        },
+        {
+          "generation": 13,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9583,
+          "std_fitness": 0.0119
+        },
+        {
+          "generation": 14,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9581,
+          "std_fitness": 0.0103
+        },
+        {
+          "generation": 15,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9583,
+          "std_fitness": 0.0097
+        },
+        {
+          "generation": 16,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9591,
+          "std_fitness": 0.0114
+        },
+        {
+          "generation": 17,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9629,
+          "std_fitness": 0.0104
+        },
+        {
+          "generation": 18,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.96,
+          "std_fitness": 0.0094
+        },
+        {
+          "generation": 19,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9634,
+          "std_fitness": 0.0098
+        },
+        {
+          "generation": 20,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9624,
+          "std_fitness": 0.0114
+        }
+      ]
+    },
+    {
+      "model_name": "knn",
+      "config": {
+        "experiment_id": "exp2_balanceado",
+        "population_size": 35,
+        "generations": 25,
+        "mutation_rate": 0.15,
+        "crossover_rate": 0.85,
+        "elitism_count": 2,
+        "selection_method": "tournament",
+        "tournament_size": 3,
+        "random_state": 42
+      },
+      "best_chromosome": {
+        "n_neighbors": 8,
+        "weights": "distance",
+        "metric": "minkowski",
+        "p": 2,
+        "leaf_size": 36,
+        "threshold": 0.3651
+      },
+      "best_fitness": 0.9829,
+      "validation_metrics": {
+        "accuracy": 0.9912,
+        "precision": 1.0,
+        "recall": 0.9767,
+        "f1": 0.9882,
+        "roc_auc": 0.9977,
+        "matriz_confusao": {
+          "vn": 71,
+          "fp": 0,
+          "fn": 1,
+          "vp": 42
+        }
+      },
+      "duration_seconds": 21.902,
+      "history": [
+        {
+          "generation": 1,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9423,
+          "std_fitness": 0.0177
+        },
+        {
+          "generation": 2,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9537,
+          "std_fitness": 0.0142
+        },
+        {
+          "generation": 3,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.964,
+          "std_fitness": 0.0105
+        },
+        {
+          "generation": 4,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9654,
+          "std_fitness": 0.0094
+        },
+        {
+          "generation": 5,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9677,
+          "std_fitness": 0.0086
+        },
+        {
+          "generation": 6,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9648,
+          "std_fitness": 0.0106
+        },
+        {
+          "generation": 7,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9674,
+          "std_fitness": 0.0089
+        },
+        {
+          "generation": 8,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9685,
+          "std_fitness": 0.0109
+        },
+        {
+          "generation": 9,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.964,
+          "std_fitness": 0.0116
+        },
+        {
+          "generation": 10,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9656,
+          "std_fitness": 0.013
+        },
+        {
+          "generation": 11,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9672,
+          "std_fitness": 0.0109
+        },
+        {
+          "generation": 12,
+          "best_fitness": 0.9776,
+          "mean_fitness": 0.9702,
+          "std_fitness": 0.0111
+        },
+        {
+          "generation": 13,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9712,
+          "std_fitness": 0.0104
+        },
+        {
+          "generation": 14,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9679,
+          "std_fitness": 0.0117
+        },
+        {
+          "generation": 15,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9697,
+          "std_fitness": 0.0121
+        },
+        {
+          "generation": 16,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9733,
+          "std_fitness": 0.01
+        },
+        {
+          "generation": 17,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.971,
+          "std_fitness": 0.0136
+        },
+        {
+          "generation": 18,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9724,
+          "std_fitness": 0.0141
+        },
+        {
+          "generation": 19,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9743,
+          "std_fitness": 0.0129
+        },
+        {
+          "generation": 20,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9715,
+          "std_fitness": 0.0141
+        },
+        {
+          "generation": 21,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9728,
+          "std_fitness": 0.0146
+        },
+        {
+          "generation": 22,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9692,
+          "std_fitness": 0.0146
+        },
+        {
+          "generation": 23,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9711,
+          "std_fitness": 0.0132
+        },
+        {
+          "generation": 24,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.974,
+          "std_fitness": 0.0115
+        },
+        {
+          "generation": 25,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9741,
+          "std_fitness": 0.0128
+        }
+      ]
+    },
+    {
+      "model_name": "knn",
+      "config": {
+        "experiment_id": "exp3_exploratorio",
+        "population_size": 50,
+        "generations": 30,
+        "mutation_rate": 0.25,
+        "crossover_rate": 0.9,
+        "elitism_count": 3,
+        "selection_method": "tournament",
+        "tournament_size": 4,
+        "random_state": 42
+      },
+      "best_chromosome": {
+        "n_neighbors": 2,
+        "weights": "distance",
+        "metric": "minkowski",
+        "p": 5,
+        "leaf_size": 41,
+        "threshold": 0.4769
+      },
+      "best_fitness": 0.9843,
+      "validation_metrics": {
+        "accuracy": 0.9737,
+        "precision": 0.9348,
+        "recall": 1.0,
+        "f1": 0.9663,
+        "roc_auc": 0.9984,
+        "matriz_confusao": {
+          "vn": 68,
+          "fp": 3,
+          "fn": 0,
+          "vp": 43
+        }
+      },
+      "duration_seconds": 52.975,
+      "history": [
+        {
+          "generation": 1,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9426,
+          "std_fitness": 0.0156
+        },
+        {
+          "generation": 2,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9545,
+          "std_fitness": 0.0105
+        },
+        {
+          "generation": 3,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9615,
+          "std_fitness": 0.0096
+        },
+        {
+          "generation": 4,
+          "best_fitness": 0.9723,
+          "mean_fitness": 0.9676,
+          "std_fitness": 0.0081
+        },
+        {
+          "generation": 5,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9688,
+          "std_fitness": 0.0064
+        },
+        {
+          "generation": 6,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9686,
+          "std_fitness": 0.0081
+        },
+        {
+          "generation": 7,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9678,
+          "std_fitness": 0.01
+        },
+        {
+          "generation": 8,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9656,
+          "std_fitness": 0.0135
+        },
+        {
+          "generation": 9,
+          "best_fitness": 0.9829,
+          "mean_fitness": 0.9684,
+          "std_fitness": 0.0121
+        },
+        {
+          "generation": 10,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9652,
+          "std_fitness": 0.0131
+        },
+        {
+          "generation": 11,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9682,
+          "std_fitness": 0.0129
+        },
+        {
+          "generation": 12,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9717,
+          "std_fitness": 0.0115
+        },
+        {
+          "generation": 13,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9673,
+          "std_fitness": 0.0142
+        },
+        {
+          "generation": 14,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9646,
+          "std_fitness": 0.0174
+        },
+        {
+          "generation": 15,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.969,
+          "std_fitness": 0.0133
+        },
+        {
+          "generation": 16,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9686,
+          "std_fitness": 0.0143
+        },
+        {
+          "generation": 17,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9656,
+          "std_fitness": 0.0146
+        },
+        {
+          "generation": 18,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9678,
+          "std_fitness": 0.0125
+        },
+        {
+          "generation": 19,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9719,
+          "std_fitness": 0.0116
+        },
+        {
+          "generation": 20,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.971,
+          "std_fitness": 0.0134
+        },
+        {
+          "generation": 21,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9675,
+          "std_fitness": 0.0136
+        },
+        {
+          "generation": 22,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9694,
+          "std_fitness": 0.0125
+        },
+        {
+          "generation": 23,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9692,
+          "std_fitness": 0.0118
+        },
+        {
+          "generation": 24,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9662,
+          "std_fitness": 0.0145
+        },
+        {
+          "generation": 25,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9664,
+          "std_fitness": 0.0149
+        },
+        {
+          "generation": 26,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9691,
+          "std_fitness": 0.0125
+        },
+        {
+          "generation": 27,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9682,
+          "std_fitness": 0.013
+        },
+        {
+          "generation": 28,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9671,
+          "std_fitness": 0.0115
+        },
+        {
+          "generation": 29,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9689,
+          "std_fitness": 0.0119
+        },
+        {
+          "generation": 30,
+          "best_fitness": 0.9843,
+          "mean_fitness": 0.9716,
+          "std_fitness": 0.0114
+        }
+      ]
+    }
+  ]
+}

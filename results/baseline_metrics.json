@@ -1,0 +1,78 @@
+{
+  "dataset": {
+    "n_train": 341,
+    "n_val": 114,
+    "n_test": 114,
+    "n_features": 30
+  },
+  "modelos": {
+    "logistic_regression": {
+      "hiperparametros": {
+        "C": 1.0,
+        "penalty": "l2",
+        "solver": "lbfgs",
+        "class_weight": null
+      },
+      "validacao": {
+        "accuracy": 0.9737,
+        "precision": 0.9545,
+        "recall": 0.9767,
+        "f1": 0.9655,
+        "roc_auc": 0.9957,
+        "matriz_confusao": {
+          "vn": 69,
+          "fp": 2,
+          "fn": 1,
+          "vp": 42
+        }
+      },
+      "teste": {
+        "accuracy": 0.9737,
+        "precision": 0.9756,
+        "recall": 0.9524,
+        "f1": 0.9639,
+        "roc_auc": 0.9954,
+        "matriz_confusao": {
+          "vn": 71,
+          "fp": 1,
+          "fn": 2,
+          "vp": 40
+        }
+      }
+    },
+    "knn": {
+      "hiperparametros": {
+        "n_neighbors": 5,
+        "weights": "uniform",
+        "metric": "minkowski",
+        "p": 2
+      },
+      "validacao": {
+        "accuracy": 0.9737,
+        "precision": 1.0,
+        "recall": 0.9302,
+        "f1": 0.9639,
+        "roc_auc": 0.9948,
+        "matriz_confusao": {
+          "vn": 71,
+          "fp": 0,
+          "fn": 3,
+          "vp": 40
+        }
+      },
+      "teste": {
+        "accuracy": 0.9474,
+        "precision": 0.9737,
+        "recall": 0.881,
+        "f1": 0.925,
+        "roc_auc": 0.9823,
+        "matriz_confusao": {
+          "vn": 71,
+          "fp": 1,
+          "fn": 5,
+          "vp": 37
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+services:
+  diagnostico-fase2:
+    build: .
+    container_name: tech-challenge-fase2-diagnostico
+    ports:
+      - "8501:8501"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
