@@ -1,0 +1,10 @@
+{
+  "sementes": [1, 2, 3, 4, 5],
+  "geracoes": 130,
+  "paciencia": 5,
+  "experimentos": {
+    "A": {"populacao": 20, "taxa_de_mutacao": 0.10},
+    "B": {"populacao": 50, "taxa_de_mutacao": 0.10},
+    "C": {"populacao": 20, "taxa_de_mutacao": 0.30}
+  }
+}

@@ -1,6 +1,9 @@
-# Tech Challenge — Fase 1
+# Tech Challenge — Fases 1 e 2
 
 Projeto desenvolvido para o Tech Challenge da Pós-Tech, com o objetivo de construir uma solução inicial de Machine Learning para apoiar a classificação de tumores mamários como benignos ou malignos.
+
+- **Fase 1:** análise dos dados, treinamento dos modelos e interface web.
+- **Fase 2:** [otimização dos modelos com algoritmo genético](#fase-2-otimização-com-algoritmo-genético).
 
 ## Problema
 
@@ -13,7 +16,7 @@ A variável alvo é `diagnosis`:
 
 O modelo será desenvolvido como uma ferramenta de apoio à análise. A decisão final sobre um diagnóstico deve permanecer sob responsabilidade de profissionais de saúde.
 
-## Estado atual
+## Estado atual (Fase 1)
 
 O notebook contém:
 
@@ -29,6 +32,91 @@ O notebook contém:
 - visualização das características mais correlacionadas com o diagnóstico.
 
 As próximas etapas incluem a divisão dos dados em treino, validação e teste, criação do pipeline de pré-processamento, treinamento de pelo menos dois modelos, avaliação das métricas e interpretação dos resultados.
+
+## Fase 2: otimização com algoritmo genético
+
+Na Fase 2, um algoritmo genético implementado no próprio projeto otimiza os hiperparâmetros e o limiar de decisão dos dois modelos da Fase 1: Regressão Logística e KNN.
+
+```mermaid
+flowchart LR
+    dados["database/data.csv<br/>569 registros"] --> dev["Desenvolvimento<br/>455 registros"]
+    dados --> teste["Teste<br/>114 registros"]
+    dev --> ag["Algoritmo genético<br/>otimizar.py"]
+    ag --> melhores["Melhores configurações<br/>melhores.json"]
+    melhores --> comparar["Original x otimizado<br/>comparar.py"]
+    teste --> comparar
+    ag --> tela["Janela ao vivo<br/>visualizar.py"]
+```
+
+### Como funciona
+
+| Parte | Implementação |
+|---|---|
+| Genes da Regressão Logística | `C`, `penalty`, `class_weight` e limiar de decisão |
+| Genes do KNN | `n_neighbors`, `weights`, `p` e limiar de decisão |
+| Fitness | 0,5 × recall + 0,5 × F1, em validação cruzada (5 partes, 3 repetições) |
+| Seleção | Torneio de 3 |
+| Cruzamento | Uniforme, com probabilidade de 0,9 |
+| Mutação | Por gene, com taxa de 0,10 ou 0,30 |
+| Elitismo | Os 2 melhores passam para a geração seguinte |
+| Parada | 130 gerações ou 5 seguidas sem melhora |
+
+São 3 experimentos, cada um com 5 sementes por modelo:
+
+| Experimento | População | Taxa de mutação |
+|---|---:|---:|
+| A: referência | 20 | 0,10 |
+| B: população maior | 50 | 0,10 |
+| C: mutação maior | 20 | 0,30 |
+
+### Resultados
+
+No conjunto de teste (114 registros, 42 malignos), com os modelos treinados nos mesmos 455 registros:
+
+| Modelo | Versão | Accuracy | Recall | F1 | Falsos negativos | Falsos positivos |
+|---|---|---:|---:|---:|---:|---:|
+| Regressão Logística | Original | 96,49% | 92,86% | 95,12% | 3 | 1 |
+| Regressão Logística | Otimizado | 98,25% | 97,62% | 97,62% | 1 | 1 |
+| KNN | Original | 95,61% | 90,48% | 93,83% | 4 | 1 |
+| KNN | Otimizado | 97,37% | 97,62% | 96,47% | 1 | 2 |
+
+O teste é pequeno, então o ganho deve ser lido com cautela. Uma validação cruzada aninhada, com os 569 registros, mostrou que:
+
+- **Regressão Logística:** otimizado e original têm desempenho praticamente igual;
+- **KNN:** o recall sobe de 92,8% para 95,3%, mas a accuracy cai de 96,8% para 95,3%, por causa de mais falsos positivos.
+
+O método completo, os gráficos, a comparação com busca aleatória e as limitações estão em [experimentos/genetico/RESULTADOS.md](experimentos/genetico/RESULTADOS.md). As decisões de implementação estão em [specs/algoritmo-genetico/design.md](specs/algoritmo-genetico/design.md).
+
+![Janela do algoritmo genético com a Regressão Logística](experimentos/genetico/prints/2_configuracao_final/regressao_logistica_vencedora_3_fim_geracao_9.png)
+
+### Como executar a Fase 2
+
+Use Python 3.11, na raiz do repositório. As imagens Docker continuam com o modelo da Fase 1 e não incluem esta parte.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+```
+
+No Windows, crie o ambiente com `py -3.11 -m venv .venv` e ative com `.venv\Scripts\activate`.
+
+| Comando | O que faz |
+|---|---|
+| `python src/visualizar.py --modelo regressao_logistica --experimento B --semente 1` | Abre a janela com a evolução ao vivo |
+| `python src/otimizar.py` | Refaz os 3 experimentos (cerca de 1 minuto em um Mac com 10 núcleos) |
+| `python src/comparar.py` | Compara original e otimizado no teste |
+| `python src/gerar_prints.py` | Gera os prints e gráficos do relatório |
+| `python -m pytest` | Executa os testes automatizados |
+
+Validações complementares, opcionais e demoradas. Os resultados já estão salvos no repositório:
+
+| Comando | Tempo aproximado |
+|---|---|
+| `python src/comparar_busca.py` | 20 minutos, com 3 núcleos |
+| `python src/validar_aninhado.py` | 25 minutos, com 5 núcleos |
+
+Na janela: espaço pausa, setas para cima e para baixo mudam a velocidade, `S` salva a imagem e `Esc` sai.
 
 ## Estrutura do projeto
 
@@ -46,13 +134,26 @@ As próximas etapas incluem a divisão dos dados em treino, validação e teste,
 │   ├── Dockerfile
 │   └── Tech_Challenge_Fase1_Visao_Computacional.ipynb
 ├── src/
-│   └── train.py            # treino do modelo final
+│   ├── train.py            # treino do modelo final (Fase 1)
+│   ├── genetico/           # algoritmo genético (Fase 2)
+│   ├── otimizar.py         # executa os experimentos
+│   ├── comparar.py         # original x otimizado no teste
+│   ├── visualizar.py       # janela ao vivo com Pygame
+│   ├── gerar_prints.py     # prints e gráficos do relatório
+│   ├── comparar_busca.py   # comparação com busca aleatória
+│   └── validar_aninhado.py # validação cruzada aninhada
+├── experimentos/genetico/  # resultados, gráficos e prints da Fase 2
+├── specs/algoritmo-genetico/   # requisitos, design e tarefas da Fase 2
+├── tests/genetico/         # testes automatizados
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
+├── requirements-dev.txt    # inclui pytest e Pygame (Fase 2)
 ├── requisitos/
 │   ├── POSTECH - Tech Challenge - Fase 1.md
-│   └── POSTECH - Tech Challenge - Fase 1.pdf
+│   ├── POSTECH - Tech Challenge - Fase 1.pdf
+│   ├── IADT - Fase 2 - Tech challenge.md
+│   └── IADT - Fase 2 - Tech challenge.pdf
 ├── checklist.md
 ├── tech-challenge.ipynb
 ├── Relatorio_Tecnico_Tech_Challenge_Fase1_v1.docx
@@ -127,7 +228,7 @@ docker run --rm -v "$(pwd)/desafio-visao-computacional:/app" tech-challenge-pneu
 
 O workflow `.github/workflows/docker-publish.yml` publica as duas imagens no GitHub Container Registry a cada push na branch principal (amd64 e arm64, funciona em Windows, Linux e Mac com Apple Silicon). Após a primeira execução, deixe cada pacote **público** em *GitHub → Packages → (pacote) → Package settings → Change visibility*.
 
-## Requisitos (execução sem Docker)
+## Requisitos da Fase 1 (execução sem Docker)
 
 - Python 3.9 ou superior;
 - Jupyter Notebook ou uma IDE compatível, como o Visual Studio Code.
@@ -138,7 +239,7 @@ As bibliotecas utilizadas podem ser instaladas com:
 python -m pip install numpy pandas matplotlib seaborn missingno scikit-learn jupyter
 ```
 
-## Como executar
+## Como executar a Fase 1
 
 Clone o repositório:
 
