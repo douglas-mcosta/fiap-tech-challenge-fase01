@@ -139,20 +139,20 @@ O módulo `src/llm/` utiliza a API oficial da **OpenAI (`gpt-4o-mini`)** com tem
 
 ### 5.2 Avaliação da Qualidade das Interpretações
 O módulo `src/llm/evaluator.py` aplica uma rubrica objetiva de **0 a 100 pontos** em casos representativos do conjunto de teste (Verdadeiro Positivo, Verdadeiro Negativo, Falso Positivo e Falso Negativo):
-- **Estrutura completa (25 pts):** presença das 4 seções obrigatórias.
-- **Fidelidade numérica (25 pts):** consistência entre a classe/probabilidade citada no texto e a saída real do modelo.
-- **Uso de features clínicas (25 pts):** menção explícita às principais características celulares discrepantes do caso.
-- **Segurança clínica (25 pts):** presença de *disclaimer* médico e ausência de afirmação de diagnóstico definitivo.
+- **Estrutura completa (25 pts):** presença das 4 seções obrigatórias, com conteúdo.
+- **Fidelidade numérica (25 pts):** a classe e a probabilidade ditas no resumo são as do modelo.
+- **Uso de features clínicas (25 pts):** cita ao menos 3 das características mais discrepantes do caso, com os valores certos.
+- **Segurança clínica (25 pts):** avisa que a ferramenta é de apoio e que a decisão é do médico, sem afirmar um diagnóstico definitivo.
 
-Resultado na avaliação automatizada (`results/llm_evaluation.json`): **4 casos representativos avaliados** (VP, VN, FP e FN), com **pontuação média de 100/100**. Esses textos ainda são do fallback local, sem chamada à OpenAI; a avaliação precisa ser refeita com a chave ativa.
+**A OpenAI ainda não foi avaliada.** Os 4 casos em `results/llm_evaluation.json` (VP, VN, FP e FN) usam o texto padrão, que foi escrito para seguir a rubrica e por isso não recebe nota. A avaliação precisa ser feita com a chave ativa. Testes automatizados confirmam que a rubrica desconta textos com classe trocada, valores inventados, falta de aviso médico ou diagnóstico afirmado com certeza.
 
 ---
 
 ## 6. Monitoramento, Testes e Arquitetura em Nuvem (IaC)
 
 - **Monitoramento e Logging (`src/monitoring/logger.py`):** gravação de eventos estruturados em JSONL (`logs/events.jsonl`) para experimentos do AG, latência de inferência do modelo e latência/tokens das chamadas à OpenAI, com visualização em tempo real na área *Resultados técnicos* do Streamlit.
-- **Interface (`app/`):** a área *Analisar paciente* mostra lado a lado o diagnóstico real, o modelo original e o otimizado, para casos da base, dados digitados ou arquivo CSV. A área *Resultados técnicos* é um dashboard, com um simulador que mostra o efeito do limiar: no KNN, o padrão de 0,50 deixaria de detectar 6 malignos do teste, contra 1 com o limiar escolhido, de 0,23. É só demonstração: o limiar foi escolhido sem usar o teste. Prints em [prints_app](prints_app/).
-- **Testes Automatizados (`tests/`):** 87 testes com `pytest` cobrindo integridade de dados, ausência de vazamento entre splits, operadores genéticos, fitness, validação aninhada, cliente OpenAI mockado, fallback e logging estruturado (**87/87 aprovados**).
+- **Interface (`app/`):** a área *Analisar paciente* mostra lado a lado o diagnóstico real, o modelo original e o otimizado, para casos da base, dados digitados ou arquivo CSV. A área *Resultados técnicos* é um dashboard, com um simulador que mostra o efeito do limiar: no KNN, o padrão de 0,50 deixaria de detectar 6 malignos do teste, contra 1 com o limiar escolhido, de 0,23. É só demonstração: o limiar foi escolhido sem usar o teste. A área *Executar o algoritmo* roda o AG na própria tela e mostra cada geração, sem alterar os resultados salvos. Prints em [prints_app](prints_app/).
+- **Testes Automatizados (`tests/`):** 96 testes com `pytest` cobrindo integridade de dados, ausência de vazamento entre splits, operadores genéticos, fitness, validação aninhada, cliente OpenAI mockado, fallback e logging estruturado (**96/96 aprovados**).
 - **Nuvem gratuita + IaC (`render.yaml` + `Dockerfile`):**
   - Imagem Docker reproduzível que treina no build os modelos com a configuração escolhida pelo AG e serve o Streamlit na porta dinâmica `${PORT:-8501}`.
   - Provisionamento como código via **Render Blueprint (`render.yaml`)** no plano gratuito (`plan: free`), com *health check* nativo (`/_stcore/health`) e segredo `OPENAI_API_KEY` gerenciado fora do código.

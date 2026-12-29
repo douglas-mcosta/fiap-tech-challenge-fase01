@@ -121,7 +121,9 @@ Para refazer a avaliação das explicações: `python -m src.llm.evaluator`. O r
 
 ### Algoritmo genético
 
-Rode os comandos na raiz do projeto, com o ambiente ativado (`source .venv/bin/activate`).
+**Pela tela, sem terminal:** abra o app e escolha a aba **Executar o algoritmo**. Selecione o experimento e a semente, clique em **Executar** e acompanhe cada geração. Em "Personalizado", dá para mudar a população, a mutação e os limites. É uma demonstração: não altera os resultados salvos nem o modelo de diagnóstico.
+
+**Pelo terminal:** rode os comandos na raiz do projeto, com o ambiente ativado (`source .venv/bin/activate`).
 
 **1. Ver o algoritmo evoluindo, em uma janela.** Não altera nenhum resultado salvo.
 

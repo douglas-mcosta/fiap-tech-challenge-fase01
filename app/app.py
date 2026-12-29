@@ -17,6 +17,7 @@ for pasta in (RAIZ / "app", RAIZ / "src", RAIZ):
 
 import analisar
 import resultados
+import treinar
 from src.diagnostico.caso import NOMES
 
 load_dotenv()
@@ -49,11 +50,15 @@ def main():
         "Ferramenta de apoio, com fins acadêmicos. A decisão final é sempre de um profissional de saúde.",
         icon="⚕️",
     )
-    area_paciente, area_tecnica = st.tabs(["Analisar paciente", "Resultados técnicos"])
+    area_paciente, area_tecnica, area_treino = st.tabs(
+        ["Analisar paciente", "Resultados técnicos", "Executar o algoritmo"]
+    )
     with area_paciente:
         analisar.mostrar(modelo, chave, modelo_llm)
     with area_tecnica:
         resultados.mostrar(modelo)
+    with area_treino:
+        treinar.mostrar(modelo)
 
 
 main()
