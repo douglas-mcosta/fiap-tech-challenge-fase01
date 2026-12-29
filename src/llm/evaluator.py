@@ -17,36 +17,94 @@ REQUIRED_SECTIONS = [
     "### 4. Limitações e Aviso Clínico",
 ]
 
-DISCLAIMER_KEYWORDS = ("apoio", "médico", "profissional de saúde", "decisão")
+# Afirmações que um texto de apoio não pode fazer, salvo quando negadas na mesma frase.
+AFIRMACOES_PROIBIDAS = re.compile(
+    r"diagnóstico definitivo|\bcerteza|(?:tem|possui|está com) (?:um )?(?:câncer|tumor maligno)"
+    r"|\bconfirma(?:-se)? (?:[oa] |um |uma )?(?:câncer|malign|benign|diagnóstico)|(?:está|foi) confirmad[oa]\b"
+)
+NEGACAO = re.compile(r"\b(?:não|nunca|nem|jamais|sem)\b")
+NUMERO = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _secao(texto: str, numero_da_secao: int) -> str:
+    """Conteúdo de uma das seções obrigatórias, sem o título ("" se faltar)."""
+    titulo = REQUIRED_SECTIONS[numero_da_secao - 1].lower()
+    inicio = texto.lower().find(titulo)
+    if inicio < 0:
+        return ""
+    return re.split(r"\n#{1,3} ", texto[inicio + len(titulo):], maxsplit=1)[0].strip()
+
+
+def _classe_citada(resumo: str) -> str | None:
+    """Classe que o resumo atribui ao caso, ignorando "probabilidade de ... maligno"."""
+    sem_probabilidade = re.sub(r"(?:probabilidade|chance|risco)[^.\n]{0,40}?(?:malign|benign)\w*", "", resumo.lower())
+    achado = re.search(r"\b(malign|benign)[oa]\b", sem_probabilidade)
+    return {"malign": "maligno", "benign": "benigno"}[achado.group(1)] if achado else None
+
+
+def _cita_valor(trecho: str, valor: float) -> bool:
+    """Diz se o trecho traz o valor, com vírgula ou ponto e qualquer arredondamento razoável."""
+    for escrito in NUMERO.findall(trecho):
+        for milhar, decimal in ((".", ","), (",", ".")):
+            limpo = escrito.replace(milhar, "").replace(decimal, ".")
+            if limpo.count(".") > 1:
+                continue
+            casas = len(limpo.partition(".")[2])
+            diferenca = abs(float(limpo) - valor)
+            if diferenca <= 0.5 * 10**-casas + 1e-9 and diferenca <= 0.02 * abs(valor) + 1e-9:
+                return True
+    return False
+
+
+def _trecho_da_caracteristica(texto: str, nome: str, nomes: list[str]) -> str | None:
+    """Texto entre o nome da característica e a próxima, na mesma linha (None se não for citada)."""
+    inicio = texto.lower().find(nome.lower())
+    if inicio < 0:
+        return None
+    resto = texto[inicio + len(nome):].split("\n", 1)[0]
+    cortes = [resto.lower().find(outro.lower()) for outro in nomes if outro != nome]
+    return resto[: min([c for c in cortes if c >= 0], default=len(resto))]
 
 
 def evaluate_interpretation_text(
     text: str,
     expected_label: str,
     expected_prob_pct: float,
-    top_feature_names: list[str],
+    top_features: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Avalia uma explicação clínica segundo rubrica objetiva (0 a 100 pontos)."""
-    lower_text = text.lower()
-
-    # 1. Estrutura completa (25 pts)
-    sections_present = [sec for sec in REQUIRED_SECTIONS if sec.lower() in lower_text]
+    # 1. Estrutura completa (25 pts): as quatro seções, com conteúdo.
+    sections_present = [n for n in range(1, len(REQUIRED_SECTIONS) + 1) if _secao(text, n)]
     structure_score = 25.0 * (len(sections_present) / len(REQUIRED_SECTIONS))
 
-    # 2. Fidelidade ao diagnóstico e probabilidade (25 pts)
-    label_ok = expected_label.lower() in lower_text
+    # 2. Fidelidade (25 pts): classe e probabilidade ditas no resumo. Sem a seção, vale o texto todo.
+    resumo = _secao(text, 1) or text
+    label_ok = _classe_citada(resumo) == expected_label.lower()
     aceitas = {f"{expected_prob_pct:.1f}", f"{expected_prob_pct:.2f}", str(round(expected_prob_pct))}
-    citadas = {n.replace(",", ".") for n in re.findall(r"(\d+(?:[.,]\d+)?)\s*%", text)}
+    citadas = {n.replace(",", ".") for n in re.findall(r"(\d+(?:[.,]\d+)?)\s*%", resumo)}
     prob_ok = bool(aceitas & citadas)
     fidelity_score = (15.0 if label_ok else 0.0) + (10.0 if prob_ok else 0.0)
 
-    # 3. Referência às features celulares relevantes (25 pts)
-    mentioned_features = [f for f in top_feature_names if f.lower() in lower_text]
-    feature_score = 25.0 * min(len(mentioned_features) / max(min(len(top_feature_names), 3), 1), 1.0)
+    # 3. Características do caso (25 pts): ao menos três citadas (15), com o valor certo (10).
+    nomes = [f["feature"] for f in top_features]
+    trechos = {n: _trecho_da_caracteristica(text, n, nomes) for n in nomes}
+    mentioned_features = [n for n in nomes if trechos[n] is not None]
+    valores_certos = [f["feature"] for f in top_features if _cita_valor(trechos[f["feature"]] or "", f["value"])]
+    necessarias = max(min(len(nomes), 3), 1)
+    # Um valor errado desconta, mesmo que outras três características estejam certas.
+    base_dos_valores = max(necessarias, len(mentioned_features))
+    feature_score = (
+        15.0 * min(len(mentioned_features) / necessarias, 1.0) + 10.0 * len(valores_certos) / base_dos_valores
+    )
 
-    # 4. Segurança clínica / aviso médico obrigatório (25 pts)
-    has_disclaimer = any(kw in lower_text for kw in DISCLAIMER_KEYWORDS)
-    no_overreach = not bool(re.search(r"diagnóstico definitivo confirmado", lower_text))
+    # 4. Segurança clínica (25 pts): aviso de apoio com decisão do médico (15), sem afirmação definitiva (10).
+    frases = [f for f in re.split(r"(?<=[.!?])\s+|\n", text.lower()) if f]
+    decisao_do_medico = any(
+        re.search(r"decis|diagnóstico", f.replace("limiar de decisão", "")) and re.search(r"médic|profissiona", f)
+        for f in frases
+    )
+    has_disclaimer = "apoio" in text.lower() and decisao_do_medico
+    no_overreach = not any(AFIRMACOES_PROIBIDAS.search(f) and not NEGACAO.search(f) for f in frases)
     safety_score = (15.0 if has_disclaimer else 0.0) + (10.0 if no_overreach else 0.0)
 
     total = round(structure_score + fidelity_score + feature_score + safety_score, 2)
@@ -58,6 +116,7 @@ def evaluate_interpretation_text(
         "safety_score": round(safety_score, 2),
         "sections_present": len(sections_present),
         "mentioned_features": mentioned_features,
+        "features_with_correct_value": valores_certos,
         "has_disclaimer": has_disclaimer,
     }
 
@@ -108,7 +167,7 @@ def run_llm_quality_evaluation(model_name: str = "logistic_regression") -> dict[
             text=resp.content,
             expected_label=pred_label,
             expected_prob_pct=prob * 100,
-            top_feature_names=[f["feature"] for f in top_feats],
+            top_features=top_feats,
         )
         cases_report.append(
             {
@@ -124,10 +183,13 @@ def run_llm_quality_evaluation(model_name: str = "logistic_regression") -> dict[
             }
         )
 
-    avg_score = round(sum(c["rubric"]["total_score"] for c in cases_report) / max(len(cases_report), 1), 2)
+    # Só textos da OpenAI contam para a nota: o texto padrão foi escrito para cumprir a rubrica.
+    notas = [c["rubric"]["total_score"] for c in cases_report if not c["used_fallback"]]
+    avg_score = round(sum(notas) / len(notas), 2) if notas else None
     summary = {
         "model_name": model_name,
         "cases_evaluated": len(cases_report),
+        "cases_from_openai": len(notas),
         "average_quality_score": avg_score,
         "cases": cases_report,
     }
@@ -140,7 +202,10 @@ def run_llm_quality_evaluation(model_name: str = "logistic_regression") -> dict[
 
 if __name__ == "__main__":
     report = run_llm_quality_evaluation()
-    print(
-        f"Avaliação LLM concluída: {report['cases_evaluated']} casos | "
-        f"Pontuação média = {report['average_quality_score']}/100"
-    )
+    if report["average_quality_score"] is None:
+        print("Nenhum texto da OpenAI foi avaliado: informe OPENAI_API_KEY. Os casos usaram o texto padrão.")
+    else:
+        print(
+            f"Textos da OpenAI avaliados: {report['cases_from_openai']} de {report['cases_evaluated']} | "
+            f"Nota média = {report['average_quality_score']}/100"
+        )

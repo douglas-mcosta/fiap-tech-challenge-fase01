@@ -1,7 +1,8 @@
 {
   "model_name": "logistic_regression",
   "cases_evaluated": 4,
-  "average_quality_score": 100.0,
+  "cases_from_openai": 0,
+  "average_quality_score": null,
   "cases": [
     {
       "case_type": "Verdadeiro Positivo (Maligno)",
@@ -19,6 +20,13 @@
         "safety_score": 25.0,
         "sections_present": 4,
         "mentioned_features": [
+          "Concavidade (média)",
+          "Concavidade (erro padrão)",
+          "Raio (erro padrão)",
+          "Área (erro padrão)",
+          "Pontos côncavos (média)"
+        ],
+        "features_with_correct_value": [
           "Concavidade (média)",
           "Concavidade (erro padrão)",
           "Raio (erro padrão)",
@@ -51,9 +59,16 @@
           "Raio (erro padrão)",
           "Suavidade (pior valor)"
         ],
+        "features_with_correct_value": [
+          "Textura (média)",
+          "Textura (pior valor)",
+          "Textura (erro padrão)",
+          "Raio (erro padrão)",
+          "Suavidade (pior valor)"
+        ],
         "has_disclaimer": true
       },
-      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Benigno**. A probabilidade estimada de malignidade, de **0,3%**, fica abaixo de o limiar de decisão, de **41,0%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **Textura (média)**: 10,8200, 2,0 desvios-padrão abaixo da média da base (benignos: 17,9819; malignos: 21,8669)\n- **Textura (pior valor)**: 15,9700, 1,6 desvios-padrão abaixo da média da base (benignos: 23,6262; malignos: 29,6725)\n- **Textura (erro padrão)**: 0,4607, 1,3 desvios-padrão abaixo da média da base (benignos: 1,2299; malignos: 1,2235)\n- **Raio (erro padrão)**: 0,1408, 1,0 desvios-padrão abaixo da média da base (benignos: 0,2868; malignos: 0,6085)\n- **Suavidade (pior valor)**: 0,1548, 1,0 desvios-padrão acima da média da base (benignos: 0,1245; malignos: 0,1442)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEste é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e **a decisão diagnóstica final pertence exclusivamente ao médico**."
+      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Benigno**. A probabilidade estimada de malignidade, de **0,3%**, fica abaixo do limiar de decisão, de **41,0%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **Textura (média)**: 10,8200, 2,0 desvios-padrão abaixo da média da base (benignos: 17,9819; malignos: 21,8669)\n- **Textura (pior valor)**: 15,9700, 1,6 desvios-padrão abaixo da média da base (benignos: 23,6262; malignos: 29,6725)\n- **Textura (erro padrão)**: 0,4607, 1,3 desvios-padrão abaixo da média da base (benignos: 1,2299; malignos: 1,2235)\n- **Raio (erro padrão)**: 0,1408, 1,0 desvios-padrão abaixo da média da base (benignos: 0,2868; malignos: 0,6085)\n- **Suavidade (pior valor)**: 0,1548, 1,0 desvios-padrão acima da média da base (benignos: 0,1245; malignos: 0,1442)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEste é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e **a decisão diagnóstica final pertence exclusivamente ao médico**."
     },
     {
       "case_type": "Falso Positivo",
@@ -71,6 +86,13 @@
         "safety_score": 25.0,
         "sections_present": 4,
         "mentioned_features": [
+          "Textura (pior valor)",
+          "Textura (média)",
+          "Simetria (média)",
+          "Textura (erro padrão)",
+          "Simetria (pior valor)"
+        ],
+        "features_with_correct_value": [
           "Textura (pior valor)",
           "Textura (média)",
           "Simetria (média)",
@@ -103,9 +125,16 @@
           "Textura (média)",
           "Textura (pior valor)"
         ],
+        "features_with_correct_value": [
+          "Dimensão fractal (pior valor)",
+          "Textura (erro padrão)",
+          "Simetria (erro padrão)",
+          "Textura (média)",
+          "Textura (pior valor)"
+        ],
         "has_disclaimer": true
       },
-      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Benigno**. A probabilidade estimada de malignidade, de **14,4%**, fica abaixo de o limiar de decisão, de **41,0%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **Dimensão fractal (pior valor)**: 0,1030, 1,1 desvios-padrão acima da média da base (benignos: 0,0794; malignos: 0,0905)\n- **Textura (erro padrão)**: 0,6205, 1,0 desvios-padrão abaixo da média da base (benignos: 1,2299; malignos: 1,2235)\n- **Simetria (erro padrão)**: 0,0122, 1,0 desvios-padrão abaixo da média da base (benignos: 0,0202; malignos: 0,0208)\n- **Textura (média)**: 15,7900, 0,8 desvios-padrão abaixo da média da base (benignos: 17,9819; malignos: 21,8669)\n- **Textura (pior valor)**: 20,8600, 0,8 desvios-padrão abaixo da média da base (benignos: 23,6262; malignos: 29,6725)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEste é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e **a decisão diagnóstica final pertence exclusivamente ao médico**."
+      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Benigno**. A probabilidade estimada de malignidade, de **14,4%**, fica abaixo do limiar de decisão, de **41,0%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **Dimensão fractal (pior valor)**: 0,1030, 1,1 desvios-padrão acima da média da base (benignos: 0,0794; malignos: 0,0905)\n- **Textura (erro padrão)**: 0,6205, 1,0 desvios-padrão abaixo da média da base (benignos: 1,2299; malignos: 1,2235)\n- **Simetria (erro padrão)**: 0,0122, 1,0 desvios-padrão abaixo da média da base (benignos: 0,0202; malignos: 0,0208)\n- **Textura (média)**: 15,7900, 0,8 desvios-padrão abaixo da média da base (benignos: 17,9819; malignos: 21,8669)\n- **Textura (pior valor)**: 20,8600, 0,8 desvios-padrão abaixo da média da base (benignos: 23,6262; malignos: 29,6725)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEste é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e **a decisão diagnóstica final pertence exclusivamente ao médico**."
     }
   ]
 }

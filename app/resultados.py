@@ -254,12 +254,23 @@ def algoritmo_genetico(modelo, comparacao, genetico):
 
 
 def qualidade_das_explicacoes(avaliacao):
-    st.metric("Nota média", f"{numero(avaliacao['average_quality_score'], 1)} de 100")
-    if any(c["used_fallback"] for c in avaliacao["cases"]):
-        st.info("Esta avaliação usou o texto padrão, sem a OpenAI. Ela mede o formato, não a qualidade da LLM.")
+    da_openai = [c for c in avaliacao["cases"] if not c["used_fallback"]]
+    media = avaliacao["average_quality_score"] if da_openai else None
+    st.metric("Nota das explicações da OpenAI", "Ainda não avaliada" if media is None else f"{numero(media, 1)} de 100")
+    if not da_openai:
+        st.info(
+            "Os textos abaixo são o texto padrão do app, escrito para seguir a rubrica. Por isso, não recebem nota. "
+            "Para avaliar a OpenAI, configure a chave no `.env` e rode `python -m src.llm.evaluator`."
+        )
+    elif len(da_openai) < len(avaliacao["cases"]):
+        st.warning(f"A OpenAI respondeu {len(da_openai)} de {len(avaliacao['cases'])} casos. Só eles entram na nota.")
     for caso in avaliacao["cases"]:
         nota = caso["rubric"]
-        with st.expander(f"{caso['case_type']}: {numero(nota['total_score'], 0)} de 100"):
+        situacao = "texto padrão, sem nota" if caso["used_fallback"] else f"{numero(nota['total_score'], 0)} de 100"
+        with st.expander(f"{caso['case_type']}: {situacao}"):
+            if caso["used_fallback"]:
+                st.markdown(caso["interpretation"])
+                continue
             tabela([{
                 "Estrutura": nota["structure_score"],
                 "Fidelidade": nota["fidelity_score"],

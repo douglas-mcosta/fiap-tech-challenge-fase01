@@ -47,7 +47,7 @@ def test_prompt_e_interpretacao_openai_mockado():
         "### 1. Resumo do Resultado\n"
         "Classificação sugerida: Maligno (probabilidade de 92.0%).\n"
         "### 2. Fatores Celulares Mais Relevantes\n"
-        f"- {top_feats[0]['feature']}, {top_feats[1]['feature']} e {top_feats[2]['feature']}.\n"
+        + "".join(f"- {f['feature']}: {f['value']:.2f}\n" for f in top_feats[:3]) +
         "### 3. Insights Acionáveis para a Equipe Médica\n"
         "- Recomenda-se correlação com biópsia.\n"
         "### 4. Limitações e Aviso Clínico\n"
@@ -70,7 +70,7 @@ def test_prompt_e_interpretacao_openai_mockado():
         text=resp.content,
         expected_label="Maligno",
         expected_prob_pct=92.0,
-        top_feature_names=[f["feature"] for f in top_feats],
+        top_features=top_feats,
     )
     assert rubric["total_score"] == 100.0
 

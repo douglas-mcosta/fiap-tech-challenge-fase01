@@ -86,11 +86,11 @@ def _build_local_fallback_explanation(
         f"(benignos: {numero(f['mean_benign'])}; malignos: {numero(f['mean_malignant'])})"
         for f in top_features
     )
-    comparacao = "atinge" if probability_malignant >= threshold else "fica abaixo de"
+    comparacao = "atinge o" if probability_malignant >= threshold else "fica abaixo do"
     return (
         f"### 1. Resumo do Resultado\n"
         f"O modelo otimizado classificou o caso como **{prediction_label}**. A probabilidade estimada de "
-        f"malignidade, de **{porcentagem(probability_malignant)}**, {comparacao} o limiar de decisão, "
+        f"malignidade, de **{porcentagem(probability_malignant)}**, {comparacao} limiar de decisão, "
         f"de **{porcentagem(threshold)}**.\n\n"
         f"### 2. Fatores Celulares Mais Relevantes\n"
         f"{itens}\n\n"

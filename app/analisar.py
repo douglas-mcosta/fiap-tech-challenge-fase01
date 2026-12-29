@@ -244,7 +244,7 @@ def explicacao(modelo, caso, fatores, chave_do_caso, chave_openai, modelo_llm):
                 clinical_notes=notas,
             )
         nota = evaluate_interpretation_text(
-            resposta.content, classe(resultado.maligno), 100 * resultado.probabilidade, [f["feature"] for f in nomeados]
+            resposta.content, classe(resultado.maligno), 100 * resultado.probabilidade, nomeados
         )
         st.session_state["explicacao"] = (chave_do_caso, resposta, nota, bool(chave_openai))
 
@@ -259,7 +259,8 @@ def explicacao(modelo, caso, fatores, chave_do_caso, chave_openai, modelo_llm):
         st.info("Fonte: texto padrão. Para usar a OpenAI, informe a chave no menu lateral.")
     with st.container(border=True):
         st.markdown(resposta.content)
-    st.caption(f"Nota automática da explicação: {numero(nota['total_score'], 0)} de 100.")
+    if not resposta.used_fallback:  # o texto padrão foi escrito para seguir a rubrica
+        st.caption(f"Nota automática da explicação: {numero(nota['total_score'], 0)} de 100.")
 
 
 def registrar_uma_vez(modelo, caso, chave_do_caso, milissegundos):
