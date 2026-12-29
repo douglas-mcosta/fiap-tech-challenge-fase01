@@ -1,4 +1,4 @@
-name: Publicar imagens Docker
+name: Publicar imagem Docker
 
 on:
   push:
@@ -12,13 +12,6 @@ permissions:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - nome: tech-challenge-tumores
-            contexto: .
-          - nome: tech-challenge-pneumonia
-            contexto: desafio-visao-computacional
     steps:
       - uses: actions/checkout@v4
 
@@ -32,11 +25,11 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Nome da imagem em minúsculas
-        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ matrix.nome }}" >> "$GITHUB_ENV"
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/tech-challenge-fase2" >> "$GITHUB_ENV"
 
       - uses: docker/build-push-action@v6
         with:
-          context: ${{ matrix.contexto }}
+          context: .
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.IMAGE }}:latest

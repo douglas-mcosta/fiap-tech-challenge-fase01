@@ -22,9 +22,8 @@ COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Modelo da Fase 1, modelos otimizados e avaliação da LLM ficam prontos na imagem.
-RUN python src/train.py \
-    && python src/gerar_artefatos.py \
+# Modelos originais, otimizados e avaliação da LLM ficam prontos na imagem.
+RUN python src/gerar_artefatos.py \
     && python -m src.llm.evaluator
 
 EXPOSE 8501 8888

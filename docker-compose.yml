@@ -1,7 +1,7 @@
 services:
-  tumores:
+  app:
     build: .
-    image: tech-challenge-tumores:latest
+    image: tech-challenge-fase2:latest
     ports:
       - "8501:8501"
     env_file:
@@ -9,9 +9,3 @@ services:
         required: false
     environment:
       - LOG_LEVEL=INFO
-
-  pneumonia:
-    build: desafio-visao-computacional
-    image: tech-challenge-pneumonia:latest
-    ports:
-      - "8502:8501"
