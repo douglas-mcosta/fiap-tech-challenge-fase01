@@ -1,0 +1,7 @@
+modelo,versao,accuracy,accuracy_ic95_min,accuracy_ic95_max,recall,recall_ic95_min,recall_ic95_max,f1,f1_ic95_min,f1_ic95_max,falsos_negativos,falsos_positivos
+Regressão Logística,Entregue na Fase 1 (341 de treino),0.9737,0.9386,1.0,0.9524,0.881,1.0,0.9639,0.9157,1.0,2,1
+Regressão Logística,Original (455 de treino),0.9649,0.9298,0.9912,0.9286,0.8565,1.0,0.9512,0.8974,0.9882,3,1
+Regressão Logística,Otimizado (455 de treino),0.9825,0.9561,1.0,0.9762,0.9286,1.0,0.9762,0.9398,1.0,1,1
+KNN,Entregue na Fase 1 (341 de treino),0.9474,0.9035,0.9825,0.881,0.7857,0.9762,0.925,0.8571,0.9762,5,1
+KNN,Original (455 de treino),0.9561,0.9123,0.9912,0.9048,0.8095,0.9762,0.9383,0.878,0.988,4,1
+KNN,Otimizado (455 de treino),0.9737,0.9386,1.0,0.9762,0.9286,1.0,0.9647,0.9213,1.0,1,2

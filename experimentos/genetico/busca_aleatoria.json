@@ -1,0 +1,104 @@
+[
+  {
+    "modelo": "regressao_logistica",
+    "experimento": "A",
+    "avaliacoes_media": 77.0,
+    "genetico_media": 0.9715426718100659,
+    "genetico_desvio": 0.0016285401539327179,
+    "aleatoria_media": 0.9691189006439528,
+    "aleatoria_desvio": 0.001965515325226534,
+    "diferenca_media": 0.0024237711661129367,
+    "diferenca_ic95": [
+      0.0012845678110221567,
+      0.003531238018016108
+    ],
+    "genetico_vence": 16,
+    "empates": 0,
+    "aleatoria_vence": 4
+  },
+  {
+    "modelo": "regressao_logistica",
+    "experimento": "B",
+    "avaliacoes_media": 237.55,
+    "genetico_media": 0.9731416541686675,
+    "genetico_desvio": 0.0007575478616351867,
+    "aleatoria_media": 0.9712188032145427,
+    "aleatoria_desvio": 0.0016660351864598967,
+    "diferenca_media": 0.0019228509541248772,
+    "diferenca_ic95": [
+      0.001218181495169719,
+      0.0026599446933298363
+    ],
+    "genetico_vence": 15,
+    "empates": 2,
+    "aleatoria_vence": 3
+  },
+  {
+    "modelo": "regressao_logistica",
+    "experimento": "C",
+    "avaliacoes_media": 159.5,
+    "genetico_media": 0.9722399475756187,
+    "genetico_desvio": 0.001286241395324369,
+    "aleatoria_media": 0.9698560284456781,
+    "aleatoria_desvio": 0.0018069576694865835,
+    "diferenca_media": 0.0023839191299407534,
+    "diferenca_ic95": [
+      0.0014043340000057985,
+      0.0033538462874688306
+    ],
+    "genetico_vence": 15,
+    "empates": 0,
+    "aleatoria_vence": 5
+  },
+  {
+    "modelo": "knn",
+    "experimento": "A",
+    "avaliacoes_media": 81.7,
+    "genetico_media": 0.9538665156088285,
+    "genetico_desvio": 0.0014511991020893457,
+    "aleatoria_media": 0.953195902057343,
+    "aleatoria_desvio": 0.0014583327557852058,
+    "diferenca_media": 0.0006706135514857215,
+    "diferenca_ic95": [
+      -0.0001329029162062513,
+      0.001458540763237682
+    ],
+    "genetico_vence": 13,
+    "empates": 0,
+    "aleatoria_vence": 7
+  },
+  {
+    "modelo": "knn",
+    "experimento": "B",
+    "avaliacoes_media": 203.65,
+    "genetico_media": 0.9555204404382686,
+    "genetico_desvio": 0.0011586482609464584,
+    "aleatoria_media": 0.9534636126584122,
+    "aleatoria_desvio": 0.0012967541317937617,
+    "diferenca_media": 0.002056827779856679,
+    "diferenca_ic95": [
+      0.0013512846365804332,
+      0.002797278221917731
+    ],
+    "genetico_vence": 18,
+    "empates": 1,
+    "aleatoria_vence": 1
+  },
+  {
+    "modelo": "knn",
+    "experimento": "C",
+    "avaliacoes_media": 138.4,
+    "genetico_media": 0.9547365067466845,
+    "genetico_desvio": 0.0014117861332398835,
+    "aleatoria_media": 0.9528465601252227,
+    "aleatoria_desvio": 0.0013845472199580369,
+    "diferenca_media": 0.0018899466214617965,
+    "diferenca_ic95": [
+      0.0011666963795764404,
+      0.0027029313762831834
+    ],
+    "genetico_vence": 16,
+    "empates": 0,
+    "aleatoria_vence": 4
+  }
+]
