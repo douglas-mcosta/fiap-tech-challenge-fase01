@@ -1,0 +1,21 @@
+# Infrastructure as Code (IaC) — Render Blueprint (Free Tier)
+# Permite provisionar o serviço web Docker gratuitamente conectando o repositório GitHub no Render.
+# Documentação: https://docs.render.com/blueprint-spec
+
+services:
+  - type: web
+    name: tech-challenge-fase2-diagnostico
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: davi/fase-02
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /_stcore/health
+    autoDeploy: true
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false # Preencher com segredo no painel do Render
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: LOG_LEVEL
+        value: INFO

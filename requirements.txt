@@ -8,3 +8,5 @@ missingno==0.5.2
 streamlit==1.39.0
 jupyterlab==4.2.5
 pyarrow==17.0.0
+openai>=1.50.0
+python-dotenv>=1.0.1

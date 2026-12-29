@@ -1,8 +1,10 @@
 FROM python:3.11-slim
 
-ENV PYTHONUNBUFFERED=1 \
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    MPLBACKEND=Agg
+    MPLBACKEND=Agg \
+    PORT=8501
 
 WORKDIR /app
 
@@ -19,13 +21,15 @@ COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
     && chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# O modelo é treinado durante o build: a imagem já sai com ele pronto para uso.
-RUN python src/train.py
+# Modelo da Fase 1, modelos otimizados e avaliação da LLM ficam prontos na imagem.
+RUN python src/train.py \
+    && python -m src.genetic.experiments \
+    && python -m src.llm.evaluator
 
 EXPOSE 8501 8888
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')" || exit 1
+  CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://localhost:{os.environ[\"PORT\"]}/_stcore/health')" || exit 1
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["app"]

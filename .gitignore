@@ -1,7 +1,38 @@
-.vs
+# Ambiente virtual
+.venv/
+venv/
 env/
-.env
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Segredos e variáveis de ambiente
+.env
+.env.local
+
+# Logs locais
+logs/*.log
+logs/*.jsonl
+
+# Modelos: só os usados pelo app da Fase 2 ficam no repositório
+/models/*
+!/models/baseline/
+!/models/optimized/
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# IDE / OS / Office lock files
+.vs
+.vscode/
+.idea/
 .DS_Store
-/models/
+Thumbs.db
+~$*.docx
+~$*.xlsx
+~$*.pptx
