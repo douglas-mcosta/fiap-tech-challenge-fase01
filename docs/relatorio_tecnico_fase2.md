@@ -18,84 +18,109 @@ Na Fase 2, o objetivo foi evoluir essa solução em três frentes:
 
 ## 2. Implementação do Algoritmo Genético
 
-O motor de AG foi implementado do zero em `src/genetic/` para total transparência, controle e testabilidade:
+O algoritmo genético (AG) foi implementado do zero em `src/genetico/`, sem bibliotecas prontas de otimização.
 
 ### 2.1 Codificação (Representação de Genes)
-Cada indivíduo (cromossomo) representa um conjunto completo de hiperparâmetros + limiar de decisão (`threshold`):
+Cada indivíduo representa um conjunto completo de hiperparâmetros mais o limiar de decisão:
 
 - **Regressão Logística:**
-  - `C`: busca log-uniforme em $[10^{-3}, 100]$
-  - `penalty`: `{"l1", "l2"}`
-  - `solver`: `{"liblinear", "saga"}`
-  - `class_weight`: `{None, "balanced"}`
-  - `tol`: busca log-uniforme em $[10^{-5}, 10^{-2}]$
-  - `threshold`: limiar de decisão em $[0.30, 0.70]$
+  - `C`: real em escala logarítmica, de 0,001 a 100
+  - `penalty`: `l1` ou `l2`
+  - `class_weight`: nenhum ou `balanced`
+  - `limiar`: real, de 0,20 a 0,80
 - **KNN:**
-  - `n_neighbors`: inteiro em $[1, 31]$
-  - `weights`: `{"uniform", "distance"}`
-  - `metric`: `{"euclidean", "manhattan", "minkowski"}`
-  - `p`: inteiro em $[1, 5]$ (quando `metric="minkowski"`)
-  - `leaf_size`: inteiro em $[10, 60]$
-  - `threshold`: limiar de decisão em $[0.30, 0.70]$
+  - `n_neighbors`: inteiro, de 1 a 31
+  - `weights`: `uniform` ou `distance`
+  - `p` (distância de Minkowski): inteiro, de 1 a 3
+  - `limiar`: real, de 0,20 a 0,80
+
+A configuração original da Fase 1 entra na população inicial. Assim, na validação cruzada, o resultado nunca é pior que o original.
 
 ### 2.2 Operadores Genéticos
-- **Seleção:** suporte a **Torneio** (parâmetro `tournament_size`) e **Roleta proporcional ao fitness**, combinados com **Elitismo** (`elitism_count`) para preservar os melhores indivíduos entre gerações.
-- **Crossover:** cruzamento uniforme gene a gene controlado por `crossover_rate`.
-- **Mutação:** perturbação gaussiana (em escala linear ou logarítmica para genes contínuos), passo discreto para inteiros e troca aleatória para categóricos, controlada por `mutation_rate`.
+- **Seleção:** torneio de 3 indivíduos.
+- **Cruzamento:** uniforme, gene a gene, com probabilidade de 0,9.
+- **Mutação:** por gene, com passo gaussiano nos genes numéricos e troca de opção nos categóricos, sempre dentro dos limites.
+- **Elitismo:** os 2 melhores passam para a geração seguinte.
+- **Parada:** 130 gerações ou 5 seguidas sem melhora.
 
-### 2.3 Função Fitness Clínica
-Para evitar *data leakage*, o fitness é calculado **exclusivamente no conjunto de validação** (nunca no conjunto de teste). Como falsos negativos em tumores malignos representam o maior risco clínico, a função fitness pondera:
+### 2.3 Função Fitness
+Falsos negativos em tumores malignos são o maior risco clínico. Por isso, metade da fitness é o recall. O F1 evita que o algoritmo classifique tudo como maligno:
 
-$$\text{Fitness} = 0{,}50 \cdot \text{Recall} + 0{,}35 \cdot \text{F1} + 0{,}15 \cdot \text{Accuracy}$$
+$$\text{Fitness} = 0{,}50 \cdot \text{Recall} + 0{,}50 \cdot \text{F1}$$
+
+A fitness é a média de uma **validação cruzada estratificada de 5 partes, repetida 3 vezes**, nos 455 registros de desenvolvimento (treino e validação da Fase 1). Uma única divisão de 114 registros deixaria a escolha muito sujeita ao acaso. Os 114 registros de teste nunca entram na busca.
 
 ---
 
 ## 3. Resultados dos 3 Experimentos do Algoritmo Genético
 
-Foram executados **3 experimentos com configurações distintas** para cada modelo:
+### Quantas gerações usar
 
-| Experimento | População | Gerações | Taxa de Mutação | Crossover | Seleção | Elitismo |
-|---|---:|---:|---:|---:|---|---:|
-| `exp1_conservador` | 20 | 20 | 5% | 80% | Roleta | 1 |
-| `exp2_balanceado` | 35 | 25 | 15% | 85% | Torneio (k=3) | 2 |
-| `exp3_exploratorio` | 50 | 30 | 25% | 90% | Torneio (k=4) | 3 |
+Primeiro, um teste longo usou até 1.000 gerações, com parada só após 100 sem melhora. Em 30 execuções, a última melhora ocorreu na geração 129. Por isso, o limite foi fixado em 130. Com a parada após 5 gerações sem melhora, as execuções finais usaram de 5 a 23 gerações e 78% menos avaliações, chegando praticamente ao mesmo melhor resultado.
 
-### Desempenho na Validação por Experimento
+![Fim da melhora no teste longo](../experimentos/genetico/prints/1_teste_longo/grafico_fim_da_melhora.png)
 
-| Modelo | Experimento | Melhor Fitness (Val) | Recall (Val) | F1-Score (Val) | Tempo (s) |
-|---|---|---:|---:|---:|---:|
-| Regressão Logística | `exp1_conservador` | **0,9829** | 97,67% | 98,82% | **12,70** |
-| Regressão Logística | `exp2_balanceado` | 0,9829 | 97,67% | 98,82% | 55,88 |
-| Regressão Logística | `exp3_exploratorio` | 0,9829 | 97,67% | 98,82% | 45,89 |
-| KNN | `exp1_conservador` | 0,9723 | 97,67% | 96,55% | 10,62 |
-| KNN | `exp2_balanceado` | 0,9829 | 97,67% | 98,82% | 21,90 |
-| KNN | `exp3_exploratorio` | **0,9843** | **100,00%** | 96,63% | 52,98 |
+### Experimentos
 
-**Análise:**
-- Na **Regressão Logística**, o espaço de busca é suave e todos os 3 experimentos convergiram para o mesmo ótimo na validação (`0,9829`), destacando o `exp1_conservador` pela eficiência computacional (12,7 s).
-- No **KNN**, o aumento de diversidade populacional e taxa de mutação (`exp3_exploratorio`) permitiu escapar de ótimos locais do `exp1_conservador` (`0,9723`), atingindo **100% de Recall na validação**.
+Cada experimento foi executado com **5 sementes** por modelo. A tabela traz as médias na validação cruzada:
 
-![Convergência Regressão Logística](../results/plots/convergencia_logistic_regression.png)
-![Convergência KNN](../results/plots/convergencia_knn.png)
+| Modelo | Experimento | População | Mutação | Fitness (média ± desvio) | Recall | F1 | Tempo (s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Regressão Logística | A: referência | 20 | 10% | 0,9719 ± 0,0016 | 97,73% | 96,66% | 4,5 |
+| Regressão Logística | B: população maior | 50 | 10% | **0,9733 ± 0,0007** | 97,53% | 97,12% | 12,8 |
+| Regressão Logística | C: mutação maior | 20 | 30% | 0,9719 ± 0,0018 | 97,37% | 97,00% | 9,3 |
+| KNN | A: referência | 20 | 10% | 0,9550 ± 0,0013 | 96,12% | 94,89% | 6,8 |
+| KNN | B: população maior | 50 | 10% | 0,9550 ± 0,0011 | 96,00% | 95,00% | 16,0 |
+| KNN | C: mutação maior | 20 | 30% | **0,9559 ± 0,0010** | 96,20% | 94,99% | 10,2 |
+
+A fitness dos modelos originais é 0,9620 (Regressão Logística) e 0,9326 (KNN).
+
+- Todos os experimentos superaram os originais na validação cruzada.
+- As diferenças entre os experimentos são pequenas. Na Regressão Logística, a população maior deu o melhor resultado e o mais estável.
+- Com o mesmo número de avaliações, o AG venceu uma busca aleatória em 93 de 120 comparações, com 3 empates. A vantagem é consistente, mas pequena.
+
+![Evolução da fitness](../experimentos/genetico/evolucao_da_fitness.png)
 
 ---
 
-## 4. Comparativo: Modelos Originais (Fase 1) vs. Otimizados (Fase 2)
+## 4. Comparativo: Modelos Originais vs. Otimizados
 
-Avaliação final no **conjunto de teste intacto (114 pacientes)**:
+### 4.1 Conjunto de teste
+
+Original e otimizado foram treinados com os mesmos 455 registros e avaliados nos 114 de teste:
 
 | Modelo | Versão | Accuracy | Precision | Recall | F1-Score | ROC-AUC | VN | FP | FN | VP |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Regressão Logística | Original (Fase 1) | 97,37% | 97,56% | 95,24% | 96,39% | 99,54% | 71 | 1 | 2 | 40 |
-| Regressão Logística | **Otimizado (AG)** | **98,25%** | **100,00%** | **95,24%** | **97,56%** | **99,70%** | **72** | **0** | **2** | **40** |
-| KNN | Original (Fase 1) | 94,74% | 97,37% | 88,10% | 92,50% | 98,23% | 71 | 1 | 5 | 37 |
-| KNN | **Otimizado (AG)** | **94,74%** | 90,91% | **95,24%** | **93,02%** | 97,37% | 68 | 4 | **2** | **40** |
+| Regressão Logística | Original | 96,49% | 97,50% | 92,86% | 95,12% | 99,60% | 71 | 1 | 3 | 39 |
+| Regressão Logística | **Otimizado (AG)** | **98,25%** | 97,62% | **97,62%** | **97,62%** | 99,77% | 71 | 1 | **1** | 41 |
+| KNN | Original | 95,61% | 97,44% | 90,48% | 93,83% | 98,23% | 71 | 1 | 4 | 38 |
+| KNN | **Otimizado (AG)** | **97,37%** | 95,35% | **97,62%** | **96,47%** | 99,70% | 70 | 2 | **1** | 41 |
 
-**Hiperparâmetros vencedores:**
-- **Regressão Logística (`exp1_conservador`):** `C=0.30585`, `penalty='l2'`, `solver='liblinear'`, `class_weight=None`, `tol=1.38e-4`, `threshold=0.5946`.
-- **KNN (`exp3_exploratorio`):** `n_neighbors=2`, `weights='distance'`, `metric='minkowski'`, `p=5`, `leaf_size=41`, `threshold=0.4769`.
+Na Fase 1, os modelos foram entregues com treino em 341 registros e tiveram 2 falsos negativos (Regressão Logística) e 5 (KNN).
 
-![Comparativo Baseline vs Otimizado](../results/plots/comparativo_baseline_vs_otimizado.png)
+![Comparativo entre original e otimizado](../results/plots/comparativo_baseline_vs_otimizado.png)
+
+**Configurações escolhidas:**
+- **Regressão Logística (recomendada):** `C=0,185`, `penalty=l2`, sem peso de classe, limiar 0,41.
+- **KNN:** `n_neighbors=19`, `weights=distance`, `p=1`, limiar 0,23.
+
+### 4.2 Validação cruzada aninhada
+
+O teste tem só 42 casos malignos. Para medir com mais dados, toda a otimização foi repetida em 15 divisões da base, sempre avaliando registros que o AG não viu:
+
+| Modelo | Versão | Accuracy | Recall | F1-Score | FN* | FP* |
+|---|---|---:|---:|---:|---:|---:|
+| Regressão Logística | Original | 97,77% | 95,91% | 96,98% | 8,7 | 4,0 |
+| Regressão Logística | Otimizado | 97,77% | 96,38% | 96,99% | 7,7 | 5,0 |
+| KNN | Original | 96,78% | 92,77% | 95,55% | 15,3 | 3,0 |
+| KNN | Otimizado | 95,31% | 95,28% | 93,81% | 10,0 | 16,7 |
+
+\* Média por repetição, em 569 registros.
+
+- **Regressão Logística:** desempenho praticamente igual ao original. O ganho visto no teste vem de poucos casos.
+- **KNN:** o recall sobe 2,5 pontos (IC de 95%: +0,8 a +4,4), mas a accuracy cai 1,5 ponto (−2,8 a −0,2), por causa de mais falsos positivos.
+
+O detalhamento está em [experimentos/genetico/RESULTADOS.md](../experimentos/genetico/RESULTADOS.md).
 
 ---
 
@@ -119,23 +144,23 @@ O módulo `src/llm/evaluator.py` aplica uma rubrica objetiva de **0 a 100 pontos
 - **Uso de features clínicas (25 pts):** menção explícita às principais características celulares discrepantes do caso.
 - **Segurança clínica (25 pts):** presença de *disclaimer* médico e ausência de afirmação de diagnóstico definitivo.
 
-Resultado na avaliação automatizada (`results/llm_evaluation.json`): **3 casos representativos avaliados** (VP, VN e FN — uma vez que a Regressão Logística otimizada zerou os FP), com **pontuação média de 100/100**.
+Resultado na avaliação automatizada (`results/llm_evaluation.json`): **4 casos representativos avaliados** (VP, VN, FP e FN), com **pontuação média de 97,5/100**. Esses textos ainda são do fallback local, sem chamada à OpenAI; a avaliação precisa ser refeita com a chave ativa.
 
 ---
 
 ## 6. Monitoramento, Testes e Arquitetura em Nuvem (IaC)
 
 - **Monitoramento e Logging (`src/monitoring/logger.py`):** gravação de eventos estruturados em JSONL (`logs/events.jsonl`) para experimentos do AG, latência de inferência do modelo e latência/tokens das chamadas à OpenAI, com visualização em tempo real na aba *Monitoramento & Logs* do Streamlit.
-- **Testes Automatizados (`tests/`):** 10 testes com `pytest` cobrindo integridade de dados, ausência de vazamento entre splits, operadores genéticos, fitness clínico, cliente OpenAI mockado, fallback e logging estruturado (**10/10 aprovados**).
+- **Testes Automatizados (`tests/`):** 42 testes com `pytest` cobrindo integridade de dados, ausência de vazamento entre splits, operadores genéticos, fitness, validação aninhada, cliente OpenAI mockado, fallback e logging estruturado (**42/42 aprovados**).
 - **Nuvem gratuita + IaC (`render.yaml` + `Dockerfile`):**
-  - Imagem Docker reproduzível que executa o pipeline de otimização no build e serve o Streamlit na porta dinâmica `${PORT:-8501}`.
+  - Imagem Docker reproduzível que treina no build os modelos com a configuração escolhida pelo AG e serve o Streamlit na porta dinâmica `${PORT:-8501}`.
   - Provisionamento como código via **Render Blueprint (`render.yaml`)** no plano gratuito (`plan: free`), com *health check* nativo (`/_stcore/health`) e segredo `OPENAI_API_KEY` gerenciado fora do código.
 
 ---
 
 ## 7. Desafios Enfrentados e Soluções Implementadas
 
-1. **Risco de *Data Leakage* na otimização:** resolvido separando estritamente a avaliação do fitness (apenas `x_val/y_val`) da avaliação final (`x_test/y_test`), preservando o mesmo split da Fase 1.
-2. **Tempo de convergência do solver `saga` na Regressão Logística:** mitigado com cache de fitness por cromossomo dentro do `GeneticOptimizer`, evitando reavaliação de indivíduos idênticos preservados por elitismo.
-3. **Trade-off entre Recall e Precision no KNN:** equilibrado via função fitness clínica ponderada (`0.50*Recall + 0.35*F1 + 0.15*Accuracy`) e otimização conjunta do `threshold`, reduzindo Falsos Negativos em 60% sem degradar a acurácia geral.
+1. **Risco de *Data Leakage* na otimização:** a busca usa só os 455 registros de desenvolvimento. A padronização é refeita em cada parte da validação cruzada, e testes automatizados garantem que os dados de avaliação não chegam ao AG.
+2. **Base pequena:** uma única divisão tornaria a escolha instável. A validação cruzada repetida e as 5 sementes reduzem esse efeito, e a validação aninhada mostra o ganho com mais realismo.
+3. **Trade-off entre Recall e Precision:** baixar o limiar reduz falsos negativos, mas aumenta falsos positivos. O efeito é pequeno na Regressão Logística e maior no KNN.
 4. **Testabilidade e custo da API OpenAI:** resolvido com injeção de dependência do cliente (`_FakeOpenAIClient` nos testes) e modo fallback local seguro quando a chave não está presente.

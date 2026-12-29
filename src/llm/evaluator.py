@@ -7,7 +7,7 @@ from typing import Any
 import joblib
 
 from src.baseline.data_loader import RAIZ_PROJETO, carregar_splits
-from src.genetic.search_space import predict_with_threshold
+from src.genetico.predicao import predict_with_threshold
 from src.llm.interpreter import ClinicalLLMInterpreter, extract_top_deviating_features
 
 REQUIRED_SECTIONS = [

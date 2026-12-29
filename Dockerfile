@@ -16,6 +16,7 @@ RUN pip install -r requirements.txt \
 COPY database/ database/
 COPY src/ src/
 COPY app/ app/
+COPY experimentos/ experimentos/
 COPY tech-challenge.ipynb README.md ./
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
@@ -23,7 +24,7 @@ RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
 
 # Modelo da Fase 1, modelos otimizados e avaliação da LLM ficam prontos na imagem.
 RUN python src/train.py \
-    && python -m src.genetic.experiments \
+    && python src/gerar_artefatos.py \
     && python -m src.llm.evaluator
 
 EXPOSE 8501 8888

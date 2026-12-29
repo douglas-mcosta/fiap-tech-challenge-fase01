@@ -16,6 +16,8 @@ import json
 import logging
 import os
 import platform
+import sys
+from dataclasses import asdict
 from pathlib import Path
 
 import matplotlib
@@ -149,6 +151,24 @@ def desenhar_evolucao(geracoes, originais, caminho):
     plt.close(figura)
 
 
+def registrar_no_monitoramento(execucoes, config):
+    """Grava cada execução em logs/events.jsonl, que o app mostra na aba de monitoramento."""
+    raiz = str(Path(__file__).resolve().parents[1])
+    if raiz not in sys.path:
+        sys.path.append(raiz)
+    from src.monitoring.logger import log_ga_experiment
+
+    for execucao in execucoes.to_dict("records"):
+        log_ga_experiment(
+            experiment_id=f"{execucao['experimento']}-semente-{execucao['semente']}",
+            model_name=execucao["modelo"],
+            ga_config=asdict(criar_configuracao(config, execucao["experimento"])),
+            best_fitness=execucao["fitness"],
+            duration_seconds=execucao["segundos"],
+            best_params=json.loads(execucao["genes"]),
+        )
+
+
 def main(argumentos=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--rapido", action="store_true", help="versão mínima, só para conferir o fluxo")
@@ -162,9 +182,8 @@ def main(argumentos=None):
         parser.error("--config exige --saida, para não misturar resultados de configurações diferentes")
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    geracoes, execucoes, originais = rodar(
-        ler_configuracao(opcoes.rapido, opcoes.config), opcoes.nucleos
-    )
+    config = ler_configuracao(opcoes.rapido, opcoes.config)
+    geracoes, execucoes, originais = rodar(config, opcoes.nucleos)
     melhores = escolher_melhores(execucoes, originais)
 
     opcoes.saida.mkdir(parents=True, exist_ok=True)
@@ -175,6 +194,7 @@ def main(argumentos=None):
         json.dumps(melhores, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     desenhar_evolucao(geracoes, originais, opcoes.saida / "evolucao_da_fitness.png")
+    registrar_no_monitoramento(execucoes, config)
     print(f"Resultados salvos em {opcoes.saida}")
 
 

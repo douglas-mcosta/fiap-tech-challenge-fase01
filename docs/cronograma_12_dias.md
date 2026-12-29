@@ -31,31 +31,31 @@
 
 #### Dia 1 — Alinhamento, Setup e Reprodução do Baseline
 - [x] Definir escolha oficial do **Projeto 1** e decisões técnicas (OpenAI, Regressão Logística + KNN, Streamlit, Render Free Tier). *(Grupo — Davi)*
-- [x] Criar branch limpa `davi/fase-02`, importar `data/data.csv` da Fase 1 e configurar `.venv`, `requirements.txt` e `.env.example`. *(Davi)*
+- [x] Criar branch limpa `davi/fase-02`, importar a base da Fase 1 (hoje em `database/data.csv`) e configurar `.venv`, `requirements.txt` e `.env.example`. *(Davi)*
 - [x] Reproduzir fielmente o split 60/20/20 (`random_state=42`) e os modelos baseline da Fase 1 em `src/baseline/`. *(Davi / Douglas)*
 - [ ] Alinhar com os 5 integrantes a divisão das frentes e validar a chave `OPENAI_API_KEY` do grupo para testes reais. *(Grupo)*
 
 #### Dia 2 — Arquitetura, Logging e Desenho do Espaço de Busca
 - [x] Definir arquitetura do sistema e diagrama de fluxo (dados → AG → modelos otimizados → LLM → Streamlit → Cloud). *(Elton / Luiz)*
 - [x] Implementar módulo de logging estruturado em JSONL (`src/monitoring/logger.py`) para experimentos, inferências e chamadas LLM. *(Elton)*
-- [x] Definir espaço de busca dos genes (`C`, `penalty`, `solver`, `class_weight`, `tol`, `threshold` para Regressão Logística; `n_neighbors`, `weights`, `metric`, `p`, `leaf_size`, `threshold` para KNN). *(Douglas)*
+- [x] Definir espaço de busca dos genes (`C`, `penalty`, `class_weight` e limiar para Regressão Logística; `n_neighbors`, `weights`, `p` e limiar para KNN). *(Douglas)*
 
 ---
 
 ### Fase 2 do Cronograma — Algoritmo Genético e Experimentos (Dias 3 a 5)
 
 #### Dia 3 — Motor do Algoritmo Genético
-- [x] Implementar codificação de cromossomos (`src/genetic/search_space.py`). *(Douglas)*
-- [x] Implementar operadores genéticos: seleção (Torneio e Roleta), crossover uniforme, mutação controlada e elitismo (`src/genetic/engine.py`). *(Douglas)*
-- [x] Implementar função fitness clínica ponderada (`0.50*Recall + 0.35*F1 + 0.15*Accuracy`) avaliada apenas na validação. *(Douglas)*
+- [x] Implementar codificação de cromossomos (`src/genetico/espaco.py`). *(Douglas)*
+- [x] Implementar operadores genéticos: seleção por torneio, cruzamento uniforme, mutação e elitismo (`src/genetico/operadores.py` e `algoritmo.py`). *(Douglas)*
+- [x] Implementar função fitness (`0.50*Recall + 0.50*F1`) em validação cruzada repetida. *(Douglas)*
 
 #### Dia 4 — Execução dos 3 Experimentos e Análise Comparativa
-- [x] Executar os 3 experimentos (`exp1_conservador`, `exp2_balanceado`, `exp3_exploratorio`) para Regressão Logística e KNN (`src/genetic/experiments.py`). *(Douglas)*
-- [x] Gerar gráficos de convergência e comparativo Original vs. Otimizado (`results/plots/`). *(Douglas)*
+- [x] Executar os 3 experimentos (A, B e C, com 5 sementes cada) para Regressão Logística e KNN (`src/otimizar.py`). *(Douglas)*
+- [x] Gerar gráficos de evolução e comparativo Original vs. Otimizado (`experimentos/genetico/` e `results/plots/`). *(Douglas)*
 - [ ] Revisar em grupo os resultados dos 3 experimentos e validar se vale testar uma 4ª configuração (ex.: mutação adaptativa ou seleção de features). *(Douglas / Davi)*
 
 #### Dia 5 — Testes Automatizados do Baseline e do AG
-- [x] Implementar testes unitários para carregamento de dados, ausência de vazamento, operadores genéticos e convergência (`tests/test_baseline.py`, `tests/test_genetic.py`). *(Elton / Douglas)*
+- [x] Implementar testes unitários para carregamento de dados, ausência de vazamento, operadores genéticos e convergência (`tests/test_baseline.py`, `tests/genetico/`). *(Elton / Douglas)*
 - [ ] Validar reprodutibilidade executando `pytest` em mais de uma máquina do grupo. *(Grupo)*
 
 ---

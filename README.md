@@ -3,7 +3,7 @@
 Projeto desenvolvido para o Tech Challenge da Pós-Tech, com o objetivo de construir uma solução inicial de Machine Learning para apoiar a classificação de tumores mamários como benignos ou malignos.
 
 - **Fase 1:** análise dos dados, treinamento dos modelos e interface web.
-- **Fase 2:** [otimização dos modelos com algoritmo genético](#fase-2-otimização-com-algoritmo-genético).
+- **Fase 2:** [otimização dos modelos com algoritmo genético](#fase-2-otimização-com-algoritmo-genético), [explicações com LLM e nova interface](#fase-2-explicações-com-llm-interface-e-monitoramento).
 
 ## Problema
 
@@ -91,7 +91,7 @@ O método completo, os gráficos, a comparação com busca aleatória e as limit
 
 ### Como executar a Fase 2
 
-Use Python 3.11, na raiz do repositório. As imagens Docker continuam com o modelo da Fase 1 e não incluem esta parte.
+Use Python 3.11, na raiz do repositório.
 
 ```bash
 python3.11 -m venv .venv
@@ -107,6 +107,7 @@ No Windows, crie o ambiente com `py -3.11 -m venv .venv` e ative com `.venv\Scri
 | `python src/otimizar.py` | Refaz os 3 experimentos (cerca de 1 minuto em um Mac com 10 núcleos) |
 | `python src/comparar.py` | Compara original e otimizado no teste |
 | `python src/gerar_prints.py` | Gera os prints e gráficos do relatório |
+| `python src/gerar_artefatos.py` | Treina os modelos otimizados usados pelo app e pela LLM |
 | `python -m pytest` | Executa os testes automatizados |
 
 Validações complementares, opcionais e demoradas. Os resultados já estão salvos no repositório:
@@ -118,12 +119,44 @@ Validações complementares, opcionais e demoradas. Os resultados já estão sal
 
 Na janela: espaço pausa, setas para cima e para baixo mudam a velocidade, `S` salva a imagem e `Esc` sai.
 
+## Fase 2: explicações com LLM, interface e monitoramento
+
+O modelo otimizado alimenta uma interface em Streamlit, que mostra a previsão, explica o resultado em linguagem natural e registra o uso.
+
+```mermaid
+flowchart LR
+    ag["Algoritmo genético<br/>melhores.json"] --> artefatos["gerar_artefatos.py"]
+    artefatos --> modelos["models/optimized<br/>results/comparison.json"]
+    modelos --> app["app/app.py<br/>Streamlit"]
+    app --> llm["src/llm<br/>OpenAI gpt-4o-mini"]
+    app --> logs["src/monitoring<br/>logs/events.jsonl"]
+    llm --> logs
+```
+
+- **LLM (`src/llm/`):** explica a previsão com base na probabilidade, no limiar e nas 5 características mais discrepantes do caso. Uma rubrica de 0 a 100 avalia cada explicação.
+- **Monitoramento (`src/monitoring/`):** registra experimentos, previsões e chamadas à LLM em `logs/events.jsonl`.
+- **Nuvem (opcional):** `render.yaml` descreve a publicação no Render, a partir da branch `fase02`.
+
+Para abrir a interface, com o ambiente da seção anterior:
+
+```bash
+cp .env.example .env   # opcional: preencha OPENAI_API_KEY
+streamlit run app/app.py
+```
+
+Abra **http://localhost:8501**. Sem a chave, o app usa um texto padrão local no lugar da LLM.
+
+Para refazer a avaliação das explicações: `python -m src.llm.evaluator`. O resultado atual, em `results/llm_evaluation.json`, ainda foi gerado sem a chave da OpenAI.
+
+O relatório técnico está em [docs/relatorio_tecnico_fase2.md](docs/relatorio_tecnico_fase2.md) e na [versão em Word](docs/Relatorio_Tecnico_Tech_Challenge_Fase2_v1.docx).
+
 ## Estrutura do projeto
 
 ```text
 .
 ├── app/
-│   └── app.py              # interface web (Streamlit)
+│   ├── app.py              # interface da Fase 2 (Streamlit)
+│   └── app_fase1.py        # interface da Fase 1
 ├── database/
 │   └── data.csv
 ├── desafio-visao-computacional/   # imagem Docker da pneumonia
@@ -141,10 +174,18 @@ Na janela: espaço pausa, setas para cima e para baixo mudam a velocidade, `S` s
 │   ├── visualizar.py       # janela ao vivo com Pygame
 │   ├── gerar_prints.py     # prints e gráficos do relatório
 │   ├── comparar_busca.py   # comparação com busca aleatória
-│   └── validar_aninhado.py # validação cruzada aninhada
+│   ├── validar_aninhado.py # validação cruzada aninhada
+│   ├── gerar_artefatos.py  # modelos otimizados usados pelo app
+│   ├── baseline/           # modelos originais para o app da Fase 2
+│   ├── llm/                # prompts, integração com a OpenAI e avaliação
+│   └── monitoring/         # logs estruturados
+├── models/                 # modelos originais e otimizados
+├── results/                # comparativo e avaliação da LLM
+├── docs/                   # relatório técnico e cronograma da Fase 2
 ├── experimentos/genetico/  # resultados, gráficos e prints da Fase 2
 ├── specs/algoritmo-genetico/   # requisitos, design e tarefas da Fase 2
-├── tests/genetico/         # testes automatizados
+├── tests/                  # testes automatizados
+├── render.yaml             # publicação no Render (opcional)
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
@@ -175,7 +216,7 @@ O projeto é entregue em **duas imagens independentes**, uma para cada desafio. 
 docker run --rm -p 8501:8501 ghcr.io/douglas-mcosta/tech-challenge-tumores:latest
 ```
 
-Abra **http://localhost:8501**. A interface permite:
+Abra **http://localhost:8501**. A imagem publicada traz a interface da Fase 1, que permite:
 
 - classificar registros do conjunto de teste e comparar com o diagnóstico real;
 - informar manualmente as 30 características e obter a probabilidade de maligno;
@@ -216,7 +257,13 @@ A partir do código-fonte, sem baixar as imagens publicadas:
 docker compose up --build
 ```
 
-Os dois apps sobem juntos: tumores em http://localhost:8501 e pneumonia em http://localhost:8502.
+Os dois apps sobem juntos: tumores em http://localhost:8501 (interface da Fase 2) e pneumonia em http://localhost:8502.
+
+Para abrir a interface da Fase 1 a partir da imagem construída localmente:
+
+```bash
+docker run --rm -p 8501:8501 tech-challenge-tumores:latest fase1
+```
 
 Para retreinar a CNN (precisa de internet, leva de 10 a 30 minutos na CPU):
 

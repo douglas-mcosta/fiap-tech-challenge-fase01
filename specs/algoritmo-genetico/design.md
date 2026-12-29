@@ -25,11 +25,13 @@ src/
 │   ├── fitness.py       # validação cruzada
 │   ├── algoritmo.py     # gerações, elitismo e cache
 │   ├── busca_aleatoria.py  # referência para o AG
+│   ├── predicao.py      # limiar e métricas para o app e a LLM
 │   ├── entrega.py       # função usada pelo restante do grupo
 │   └── tela.py          # desenho da janela; único arquivo que importa o Pygame
 ├── otimizar.py          # roda os 3 experimentos
 ├── comparar.py          # original × otimizado no teste
 ├── visualizar.py        # AG ao vivo com Pygame
+├── gerar_artefatos.py   # modelos otimizados para o app e a LLM
 ├── gerar_prints.py      # prints e gráficos do relatório
 ├── comparar_busca.py    # AG × busca aleatória
 └── validar_aninhado.py  # validação cruzada aninhada

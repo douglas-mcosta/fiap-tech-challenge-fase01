@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -10,9 +11,13 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
+for pasta in (Path(__file__).resolve().parents[1], Path(__file__).resolve().parents[1] / "src"):
+    if str(pasta) not in sys.path:
+        sys.path.append(str(pasta))
+
 from src.baseline.data_loader import RAIZ_PROJETO, carregar_splits
-from src.genetic.experiments import executar_experimentos
-from src.genetic.search_space import predict_with_threshold
+from src.genetico.predicao import predict_with_threshold
+from src.gerar_artefatos import gerar
 from src.llm.evaluator import evaluate_interpretation_text, run_llm_quality_evaluation
 from src.llm.interpreter import ClinicalLLMInterpreter, extract_top_deviating_features
 from src.monitoring.logger import load_recent_events, log_inference
@@ -28,19 +33,21 @@ st.set_page_config(
 RESULTS_DIR = RAIZ_PROJETO / "results"
 PLOTS_DIR = RESULTS_DIR / "plots"
 MODELS_DIR = RAIZ_PROJETO / "models"
+GA_DIR = RAIZ_PROJETO / "experimentos" / "genetico"
 
 
 @st.cache_resource
 def carregar_recursos():
     """Carrega splits, modelos baseline/otimizados e resultados dos experimentos."""
     if not (RESULTS_DIR / "comparison.json").exists():
-        executar_experimentos()
+        gerar()
     if not (RESULTS_DIR / "llm_evaluation.json").exists():
         run_llm_quality_evaluation("logistic_regression")
 
     splits = carregar_splits()
     comparison = json.loads((RESULTS_DIR / "comparison.json").read_text(encoding="utf-8"))
-    experiments = json.loads((RESULTS_DIR / "ga_experiments.json").read_text(encoding="utf-8"))
+    experiments = pd.read_csv(GA_DIR / "resumo.csv")
+    ga_config = json.loads((GA_DIR / "config.json").read_text(encoding="utf-8"))
     llm_eval = json.loads((RESULTS_DIR / "llm_evaluation.json").read_text(encoding="utf-8"))
 
     baseline_models = {
@@ -51,11 +58,11 @@ def carregar_recursos():
         "logistic_regression": joblib.load(MODELS_DIR / "optimized" / "logistic_regression_optimized.joblib"),
         "knn": joblib.load(MODELS_DIR / "optimized" / "knn_optimized.joblib"),
     }
-    return splits, comparison, experiments, llm_eval, baseline_models, optimized_artifacts
+    return splits, comparison, experiments, ga_config, llm_eval, baseline_models, optimized_artifacts
 
 
 def main():
-    splits, comparison, experiments, llm_eval, baseline_models, optimized_artifacts = carregar_recursos()
+    splits, comparison, experiments, ga_config, llm_eval, baseline_models, optimized_artifacts = carregar_recursos()
 
     st.title("🩺 Tech Challenge Fase 2 — Otimização de Modelos de Diagnóstico")
     st.caption(
@@ -190,65 +197,70 @@ def main():
 
     # --- ABA 2: ALGORITMO GENÉTICO ---
     with tab_ga:
-        st.subheader("Comparativo no Conjunto de Teste: Fase 1 (Original) vs. Fase 2 (Otimizado)")
+        st.subheader("Comparativo no Conjunto de Teste: Original vs. Otimizado")
         rows_comp = []
         for m_key, m_label in [("logistic_regression", "Regressão Logística"), ("knn", "KNN")]:
-            b = comparison[m_key]["baseline_teste"]
-            o = comparison[m_key]["otimizado_teste"]
-            rows_comp.append(
-                {
-                    "Modelo": m_label,
-                    "Versão": "Original (Fase 1)",
-                    "Accuracy": b["accuracy"],
-                    "Precision": b["precision"],
-                    "Recall": b["recall"],
-                    "F1-Score": b["f1"],
-                    "ROC-AUC": b["roc_auc"],
-                    "Falsos Negativos (FN)": b["matriz_confusao"]["fn"],
-                }
-            )
-            rows_comp.append(
-                {
-                    "Modelo": m_label,
-                    "Versão": f"Otimizado ({comparison[m_key]['melhor_experimento']})",
-                    "Accuracy": o["accuracy"],
-                    "Precision": o["precision"],
-                    "Recall": o["recall"],
-                    "F1-Score": o["f1"],
-                    "ROC-AUC": o["roc_auc"],
-                    "Falsos Negativos (FN)": o["matriz_confusao"]["fn"],
-                }
-            )
+            comp = comparison[m_key]
+            for versao, metricas in [
+                ("Entregue na Fase 1 (341 de treino)", comp["fase1_teste"]),
+                ("Original (455 de treino)", comp["original_teste"]),
+                ("Otimizado (455 de treino)", comp["otimizado_teste"]),
+            ]:
+                rows_comp.append(
+                    {
+                        "Modelo": m_label,
+                        "Versão": versao,
+                        "Accuracy": metricas["accuracy"],
+                        "Precision": metricas["precision"],
+                        "Recall": metricas["recall"],
+                        "F1-Score": metricas["f1"],
+                        "ROC-AUC": metricas["roc_auc"],
+                        "Falsos Negativos (FN)": metricas["matriz_confusao"]["fn"],
+                        "Falsos Positivos (FP)": metricas["matriz_confusao"]["fp"],
+                    }
+                )
         st.dataframe(pd.DataFrame(rows_comp), use_container_width=True, hide_index=True)
+        st.caption(
+            "A comparação justa é entre Original e Otimizado, treinados com os mesmos 455 registros. "
+            "O teste tem só 42 casos malignos: na validação cruzada aninhada, a Regressão Logística "
+            "otimizada ficou praticamente igual à original, e o KNN ganhou recall em troca de mais "
+            "falsos positivos."
+        )
 
         comp_plot = PLOTS_DIR / "comparativo_baseline_vs_otimizado.png"
         if comp_plot.exists():
-            st.image(str(comp_plot), use_container_width=True)
+            st.image(str(comp_plot))
 
         st.subheader("Resultados dos 3 Experimentos do Algoritmo Genético")
-        exp_rows = []
-        for exp in experiments[model_choice]:
-            cfg = exp["config"]
-            val_m = exp["validation_metrics"]
-            exp_rows.append(
-                {
-                    "Experimento": cfg["experiment_id"],
-                    "População": cfg["population_size"],
-                    "Gerações": cfg["generations"],
-                    "Mutação": cfg["mutation_rate"],
-                    "Seleção": cfg["selection_method"],
-                    "Elitismo": cfg["elitism_count"],
-                    "Melhor Fitness (Val)": exp["best_fitness"],
-                    "Recall (Val)": val_m["recall"],
-                    "F1 (Val)": val_m["f1"],
-                    "Tempo (s)": exp["duration_seconds"],
-                }
-            )
-        st.dataframe(pd.DataFrame(exp_rows), use_container_width=True, hide_index=True)
+        nome_no_ag = "regressao_logistica" if model_choice == "logistic_regression" else model_choice
+        do_modelo = experiments[experiments["modelo"] == nome_no_ag]
+        exp_rows = [
+            {
+                "Experimento": linha["experimento"],
+                "População": ga_config["experimentos"][linha["experimento"]]["populacao"],
+                "Mutação": ga_config["experimentos"][linha["experimento"]]["taxa_de_mutacao"],
+                "Fitness (média)": linha["fitness_media"],
+                "Fitness (desvio)": linha["fitness_desvio"],
+                "Recall (média)": linha["recall_media"],
+                "F1 (média)": linha["f1_media"],
+                "Gerações (média)": linha["geracoes_media"],
+                "Avaliações (média)": linha["avaliacoes_media"],
+            }
+            for linha in do_modelo.to_dict("records")
+        ]
+        st.dataframe(pd.DataFrame(exp_rows).round(4), use_container_width=True, hide_index=True)
+        st.caption(
+            f"Média de {len(ga_config['sementes'])} sementes, em validação cruzada. Limite de "
+            f"{ga_config['geracoes']} gerações, com parada após {ga_config['paciencia']} sem melhora."
+        )
 
-        conv_plot = PLOTS_DIR / f"convergencia_{model_choice}.png"
-        if conv_plot.exists():
-            st.image(str(conv_plot), use_container_width=True)
+        for grafico in (
+            GA_DIR / "evolucao_da_fitness.png",
+            GA_DIR / "prints" / "3_validacoes_complementares" / "grafico_validacao_aninhada.png",
+            GA_DIR / "prints" / "3_validacoes_complementares" / "grafico_busca_aleatoria.png",
+        ):
+            if grafico.exists():
+                st.image(str(grafico))
 
         st.markdown("**Melhores hiperparâmetros encontrados pelo AG:**")
         st.json(comparison[model_choice]["melhores_hiperparametros"])
