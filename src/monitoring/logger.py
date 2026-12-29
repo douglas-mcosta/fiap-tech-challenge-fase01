@@ -29,12 +29,16 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False)
 
 
-def get_logger(name: str = "tech_challenge_fase2", log_file: Path = ARQUIVO_LOGS_JSONL) -> logging.Logger:
-    """Retorna logger configurado com saída estruturada em arquivo JSONL e console."""
+def get_logger(name: str = "tech_challenge_fase2", log_file: Path | None = None) -> logging.Logger:
+    """Retorna o logger com saída em JSONL e no console. Troca de arquivo quando `log_file` muda."""
+    log_file = Path(log_file or ARQUIVO_LOGS_JSONL)
     logger = logging.getLogger(name)
-    if logger.handlers:
+    if getattr(logger, "arquivo_atual", None) == log_file:
         return logger
 
+    for handler in list(logger.handlers):
+        logger.removeHandler(handler)
+        handler.close()
     level_name = os.getenv("LOG_LEVEL", "INFO").upper()
     logger.setLevel(getattr(logging, level_name, logging.INFO))
 
@@ -48,6 +52,7 @@ def get_logger(name: str = "tech_challenge_fase2", log_file: Path = ARQUIVO_LOGS
     logger.addHandler(console_handler)
 
     logger.propagate = False
+    logger.arquivo_atual = log_file
     return logger
 
 
@@ -56,7 +61,7 @@ def log_event(
     message: str,
     data: dict[str, Any],
     level: str = "INFO",
-    log_file: Path = ARQUIVO_LOGS_JSONL,
+    log_file: Path | None = None,
 ) -> dict[str, Any]:
     """Registra um evento estruturado de monitoramento."""
     logger = get_logger("tech_challenge_fase2", log_file=log_file)
@@ -73,7 +78,7 @@ def log_ga_experiment(
     best_fitness: float,
     duration_seconds: float,
     best_params: dict[str, Any],
-    log_file: Path = ARQUIVO_LOGS_JSONL,
+    log_file: Path | None = None,
 ) -> dict[str, Any]:
     """Registra o resultado e a performance de um experimento de Algoritmo Genético."""
     return log_event(
@@ -96,7 +101,7 @@ def log_inference(
     prediction: int,
     probability_malignant: float,
     latency_ms: float,
-    log_file: Path = ARQUIVO_LOGS_JSONL,
+    log_file: Path | None = None,
 ) -> dict[str, Any]:
     """Registra uma inferência do modelo de diagnóstico para tracking de desempenho."""
     return log_event(
@@ -120,7 +125,7 @@ def log_llm_call(
     completion_tokens: int | None,
     success: bool,
     error: str | None = None,
-    log_file: Path = ARQUIVO_LOGS_JSONL,
+    log_file: Path | None = None,
 ) -> dict[str, Any]:
     """Registra métricas de latência, uso de tokens e status de chamadas à OpenAI."""
     return log_event(
@@ -139,15 +144,18 @@ def log_llm_call(
     )
 
 
-def load_recent_events(limit: int = 100, log_file: Path = ARQUIVO_LOGS_JSONL) -> list[dict[str, Any]]:
+def load_recent_events(limit: int = 100, log_file: Path | None = None) -> list[dict[str, Any]]:
     """Carrega os eventos mais recentes registrados no arquivo JSONL."""
+    log_file = Path(log_file or ARQUIVO_LOGS_JSONL)
     if not log_file.exists():
         return []
     lines = log_file.read_text(encoding="utf-8").splitlines()
     events: list[dict[str, Any]] = []
     for line in lines[-limit:]:
         try:
-            events.append(json.loads(line))
+            event = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if isinstance(event, dict):
+            events.append(event)
     return list(reversed(events))

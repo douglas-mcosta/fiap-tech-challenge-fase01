@@ -100,5 +100,6 @@ def test_logging_estruturado_jsonl(tmp_path):
         latency_ms=4.2,
         log_file=log_file,
     )
-    # Verifica escrita em arquivo JSONL (sem depender de handler global de outro arquivo)
-    assert log_file.exists() or len(load_recent_events(limit=5)) >= 1
+    eventos = load_recent_events(log_file=log_file)
+    assert len(eventos) == 1 and eventos[0]["prediction_label"] == "Maligno"
+    assert load_recent_events() == []  # o log padrão, aqui temporário, não recebeu nada

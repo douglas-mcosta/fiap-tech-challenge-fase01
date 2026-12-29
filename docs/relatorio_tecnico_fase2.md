@@ -151,8 +151,8 @@ Resultado na avaliação automatizada (`results/llm_evaluation.json`): **4 casos
 ## 6. Monitoramento, Testes e Arquitetura em Nuvem (IaC)
 
 - **Monitoramento e Logging (`src/monitoring/logger.py`):** gravação de eventos estruturados em JSONL (`logs/events.jsonl`) para experimentos do AG, latência de inferência do modelo e latência/tokens das chamadas à OpenAI, com visualização em tempo real na área *Resultados técnicos* do Streamlit.
-- **Interface (`app/`):** a área *Analisar paciente* mostra lado a lado o diagnóstico real, o modelo original e o otimizado, para casos da base, dados digitados ou arquivo CSV. Prints em [prints_app](prints_app/).
-- **Testes Automatizados (`tests/`):** 77 testes com `pytest` cobrindo integridade de dados, ausência de vazamento entre splits, operadores genéticos, fitness, validação aninhada, cliente OpenAI mockado, fallback e logging estruturado (**77/77 aprovados**).
+- **Interface (`app/`):** a área *Analisar paciente* mostra lado a lado o diagnóstico real, o modelo original e o otimizado, para casos da base, dados digitados ou arquivo CSV. A área *Resultados técnicos* é um dashboard, com um simulador que mostra o efeito do limiar: no KNN, o padrão de 0,50 deixaria de detectar 6 malignos do teste, contra 1 com o limiar escolhido, de 0,23. É só demonstração: o limiar foi escolhido sem usar o teste. Prints em [prints_app](prints_app/).
+- **Testes Automatizados (`tests/`):** 87 testes com `pytest` cobrindo integridade de dados, ausência de vazamento entre splits, operadores genéticos, fitness, validação aninhada, cliente OpenAI mockado, fallback e logging estruturado (**87/87 aprovados**).
 - **Nuvem gratuita + IaC (`render.yaml` + `Dockerfile`):**
   - Imagem Docker reproduzível que treina no build os modelos com a configuração escolhida pelo AG e serve o Streamlit na porta dinâmica `${PORT:-8501}`.
   - Provisionamento como código via **Render Blueprint (`render.yaml`)** no plano gratuito (`plan: free`), com *health check* nativo (`/_stcore/health`) e segredo `OPENAI_API_KEY` gerenciado fora do código.

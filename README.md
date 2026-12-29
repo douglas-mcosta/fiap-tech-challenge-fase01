@@ -74,9 +74,11 @@ O método completo, os gráficos, a comparação com busca aleatória e as limit
 A interface em Streamlit tem duas áreas:
 
 - **Analisar paciente:** mostra lado a lado o diagnóstico real, o modelo original e o otimizado. O paciente pode ser um caso da base, dados digitados ou uma linha de um CSV. Um botão explica o resultado em linguagem natural.
-- **Resultados técnicos:** reúne o algoritmo genético, a qualidade das explicações e o monitoramento.
+- **Resultados técnicos:** dashboard com o antes e o depois da otimização, um simulador de limiar, a evolução do algoritmo genético, a qualidade das explicações e o uso do app.
 
 ![Tela Analisar paciente](docs/prints_app/1_tres_resultados.jpg)
+
+![Dashboard de resultados](docs/prints_app/3_dashboard.jpg)
 
 ```mermaid
 flowchart LR
@@ -149,7 +151,7 @@ python src/otimizar.py
 python src/comparar.py
 ```
 
-**4. Levar o resultado para o app.** Treina os modelos com a melhor configuração encontrada.
+**4. Levar o resultado para o app.** Treina os modelos com a melhor configuração encontrada. Se o app estiver aberto, reinicie-o depois.
 
 ```bash
 python src/gerar_artefatos.py

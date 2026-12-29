@@ -110,3 +110,38 @@ def test_csv(previsoes, monkeypatch):
     arquivo["conteudo"] = x.head(3).drop(columns=["area_mean"]).to_csv(index=False).encode()
     app = abrir(forma="Enviar CSV")
     assert "area_mean" in textos(app) and "**Diagnóstico real**" not in textos(app)
+
+
+def valores(app):
+    return {m.label: m.value for m in app.metric}
+
+
+@pytest.mark.parametrize("modelo, fn, fp", [("logistic_regression", 1, 1), ("knn", 1, 2)])
+def test_dashboard_e_simulador(modelo, fn, fp, previsoes):
+    app = abrir(modelo=modelo)
+    antes = textos(app)
+    assert "Leia com cautela" in antes and "Só demonstração" in antes
+    assert valores(app)["Malignos não detectados com este limiar"] == f"{fn} de 42"
+    assert valores(app)["Alarmes falsos com este limiar"] == f"{fp} de 72"
+
+    app.select_slider(key=f"limiar_{modelo}").set_value(95).run()
+    assert not app.exception
+    assert valores(app)["Alarmes falsos com este limiar"] == "0 de 72"
+    assert valores(app)["Malignos não detectados"] == str(fn)  # o indicador do topo não muda
+    assert textos(app) == antes and len(previsoes) == 1  # nem a análise do paciente, nem o log
+
+    app.button(key="voltar_limiar").click().run()
+    assert valores(app)["Malignos não detectados com este limiar"] == f"{fn} de 42"
+
+
+def test_dashboard_sem_arquivos_do_experimento_e_sem_log(previsoes, monkeypatch, tmp_path):
+    import resultados
+
+    monkeypatch.setattr(resultados, "GENETICO", tmp_path)
+    resultados.carregar.clear()
+    try:
+        tela = textos(abrir())
+    finally:
+        resultados.carregar.clear()
+    assert "python src/validar_aninhado.py" in tela and "python src/otimizar.py" in tela
+    assert "Nenhum evento registrado ainda" in tela
