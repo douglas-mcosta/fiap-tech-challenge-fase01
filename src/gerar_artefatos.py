@@ -26,6 +26,7 @@ from genetico.entrega import PASTA_DE_RESULTADOS, criar_modelo_otimizado, ler_me
 from genetico.espaco import LIMIAR_PADRAO, NOMES, criar_modelo_original
 from genetico.predicao import medir_no_teste
 from src.baseline.train_baseline import treinar_e_avaliar_baseline
+from src.diagnostico.rotulos import numero
 
 # Nomes usados pelo app e pela LLM para cada modelo do algoritmo genético.
 CHAVES = {"regressao_logistica": "logistic_regression", "knn": "knn"}
@@ -77,15 +78,16 @@ def desenhar(comparacao, caminho):
     versoes = (("original_teste", "Original", "#8a94a6", -0.2), ("otimizado_teste", "Otimizado", "#1b6ca8", 0.2))
     for eixo, (modelo, chave) in zip(eixos, CHAVES.items()):
         for versao, rotulo, cor, deslocamento in versoes:
-            valores = [comparacao[chave][versao][m] for m in METRICAS]
+            # Duas casas, como nas tabelas: arredondar de novo para menos casas daria valor errado.
+            valores = [100 * comparacao[chave][versao][m] for m in METRICAS]
             barras = eixo.bar([i + deslocamento for i in range(len(valores))], valores, 0.38, label=rotulo, color=cor)
-            eixo.bar_label(barras, fmt="%.3f", fontsize=8, padding=2)
+            eixo.bar_label(barras, [numero(v, 2) for v in valores], fontsize=7.5, padding=2)
         eixo.set_xticks(range(len(METRICAS)), METRICAS.values())
-        eixo.set(title=NOMES[modelo], ylim=(0.8, 1.02))
+        eixo.set(title=NOMES[modelo], ylim=(80, 102), ylabel="%")
         eixo.grid(axis="y", alpha=0.25)
         eixo.set_axisbelow(True)
     figura.legend(*eixos[0].get_legend_handles_labels(), loc="lower center", ncols=2)
-    figura.suptitle("Conjunto de teste: original x otimizado, treinados com os mesmos 455 registros (eixo a partir de 0,80)")
+    figura.suptitle("Conjunto de teste: original x otimizado, treinados com os mesmos 455 registros (eixo a partir de 80%)")
     figura.tight_layout(rect=(0, 0.06, 1, 1))
     figura.savefig(caminho, dpi=150)
     plt.close(figura)
