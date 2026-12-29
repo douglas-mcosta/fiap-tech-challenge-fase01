@@ -1,7 +1,7 @@
 {
   "model_name": "logistic_regression",
   "cases_evaluated": 4,
-  "average_quality_score": 97.5,
+  "average_quality_score": 100.0,
   "cases": [
     {
       "case_type": "Verdadeiro Positivo (Maligno)",
@@ -19,15 +19,15 @@
         "safety_score": 25.0,
         "sections_present": 4,
         "mentioned_features": [
-          "concavity_mean",
-          "concavity_se",
-          "radius_se",
-          "area_se",
-          "concave points_mean"
+          "Concavidade (média)",
+          "Concavidade (erro padrão)",
+          "Raio (erro padrão)",
+          "Área (erro padrão)",
+          "Pontos côncavos (média)"
         ],
         "has_disclaimer": true
       },
-      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Maligno**, com probabilidade estimada de malignidade de **100.00%** frente ao limiar otimizado de **41.00%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **concavity_mean**: 0.2712 (z-score +2.33; média benigno 0.0447 vs. maligno 0.1589)\n- **concavity_se**: 0.0952 (z-score +2.28; média benigno 0.0256 vs. maligno 0.0415)\n- **radius_se**: 1.0040 (z-score +2.22; média benigno 0.2868 vs. maligno 0.6085)\n- **area_se**: 137.9000 (z-score +2.17; média benigno 21.3626 vs. maligno 73.0121)\n- **concave points_mean**: 0.1310 (z-score +2.10; média benigno 0.0245 vs. maligno 0.0881)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar os achados morfológicos destacados acima com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEsta interpretação foi gerada em modo fallback local (sem chave `OPENAI_API_KEY` ativa). O sistema é uma ferramenta de apoio e **a decisão diagnóstica final pertence exclusivamente ao médico**."
+      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Maligno**. A probabilidade estimada de malignidade, de **100,0%**, atinge o limiar de decisão, de **41,0%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **Concavidade (média)**: 0,2712, 2,3 desvios-padrão acima da média da base (benignos: 0,0447; malignos: 0,1589)\n- **Concavidade (erro padrão)**: 0,0952, 2,3 desvios-padrão acima da média da base (benignos: 0,0256; malignos: 0,0415)\n- **Raio (erro padrão)**: 1,0040, 2,2 desvios-padrão acima da média da base (benignos: 0,2868; malignos: 0,6085)\n- **Área (erro padrão)**: 137,9000, 2,2 desvios-padrão acima da média da base (benignos: 21,3626; malignos: 73,0121)\n- **Pontos côncavos (média)**: 0,1310, 2,1 desvios-padrão acima da média da base (benignos: 0,0245; malignos: 0,0881)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEste é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e **a decisão diagnóstica final pertence exclusivamente ao médico**."
     },
     {
       "case_type": "Verdadeiro Negativo (Benigno)",
@@ -45,15 +45,15 @@
         "safety_score": 25.0,
         "sections_present": 4,
         "mentioned_features": [
-          "texture_mean",
-          "texture_worst",
-          "texture_se",
-          "radius_se",
-          "smoothness_worst"
+          "Textura (média)",
+          "Textura (pior valor)",
+          "Textura (erro padrão)",
+          "Raio (erro padrão)",
+          "Suavidade (pior valor)"
         ],
         "has_disclaimer": true
       },
-      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Benigno**, com probabilidade estimada de malignidade de **0.30%** frente ao limiar otimizado de **41.00%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **texture_mean**: 10.8200 (z-score -1.97; média benigno 17.9819 vs. maligno 21.8669)\n- **texture_worst**: 15.9700 (z-score -1.64; média benigno 23.6262 vs. maligno 29.6725)\n- **texture_se**: 0.4607 (z-score -1.32; média benigno 1.2299 vs. maligno 1.2235)\n- **radius_se**: 0.1408 (z-score -0.99; média benigno 0.2868 vs. maligno 0.6085)\n- **smoothness_worst**: 0.1548 (z-score +0.97; média benigno 0.1245 vs. maligno 0.1442)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar os achados morfológicos destacados acima com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEsta interpretação foi gerada em modo fallback local (sem chave `OPENAI_API_KEY` ativa). O sistema é uma ferramenta de apoio e **a decisão diagnóstica final pertence exclusivamente ao médico**."
+      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Benigno**. A probabilidade estimada de malignidade, de **0,3%**, fica abaixo de o limiar de decisão, de **41,0%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **Textura (média)**: 10,8200, 2,0 desvios-padrão abaixo da média da base (benignos: 17,9819; malignos: 21,8669)\n- **Textura (pior valor)**: 15,9700, 1,6 desvios-padrão abaixo da média da base (benignos: 23,6262; malignos: 29,6725)\n- **Textura (erro padrão)**: 0,4607, 1,3 desvios-padrão abaixo da média da base (benignos: 1,2299; malignos: 1,2235)\n- **Raio (erro padrão)**: 0,1408, 1,0 desvios-padrão abaixo da média da base (benignos: 0,2868; malignos: 0,6085)\n- **Suavidade (pior valor)**: 0,1548, 1,0 desvios-padrão acima da média da base (benignos: 0,1245; malignos: 0,1442)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEste é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e **a decisão diagnóstica final pertence exclusivamente ao médico**."
     },
     {
       "case_type": "Falso Positivo",
@@ -71,15 +71,15 @@
         "safety_score": 25.0,
         "sections_present": 4,
         "mentioned_features": [
-          "texture_worst",
-          "texture_mean",
-          "symmetry_mean",
-          "texture_se",
-          "symmetry_worst"
+          "Textura (pior valor)",
+          "Textura (média)",
+          "Simetria (média)",
+          "Textura (erro padrão)",
+          "Simetria (pior valor)"
         ],
         "has_disclaimer": true
       },
-      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Maligno**, com probabilidade estimada de malignidade de **41.50%** frente ao limiar otimizado de **41.00%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **texture_worst**: 41.6100 (z-score +2.61; média benigno 23.6262 vs. maligno 29.6725)\n- **texture_mean**: 30.7200 (z-score +2.59; média benigno 17.9819 vs. maligno 21.8669)\n- **symmetry_mean**: 0.1375 (z-score -1.57; média benigno 0.1727 vs. maligno 0.1938)\n- **texture_se**: 1.9240 (z-score +1.20; média benigno 1.2299 vs. maligno 1.2235)\n- **symmetry_worst**: 0.2196 (z-score -1.11; média benigno 0.2688 vs. maligno 0.3267)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar os achados morfológicos destacados acima com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEsta interpretação foi gerada em modo fallback local (sem chave `OPENAI_API_KEY` ativa). O sistema é uma ferramenta de apoio e **a decisão diagnóstica final pertence exclusivamente ao médico**."
+      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Maligno**. A probabilidade estimada de malignidade, de **41,5%**, atinge o limiar de decisão, de **41,0%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **Textura (pior valor)**: 41,6100, 2,6 desvios-padrão acima da média da base (benignos: 23,6262; malignos: 29,6725)\n- **Textura (média)**: 30,7200, 2,6 desvios-padrão acima da média da base (benignos: 17,9819; malignos: 21,8669)\n- **Simetria (média)**: 0,1375, 1,6 desvios-padrão abaixo da média da base (benignos: 0,1727; malignos: 0,1938)\n- **Textura (erro padrão)**: 1,9240, 1,2 desvios-padrão acima da média da base (benignos: 1,2299; malignos: 1,2235)\n- **Simetria (pior valor)**: 0,2196, 1,1 desvios-padrão abaixo da média da base (benignos: 0,2688; malignos: 0,3267)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEste é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e **a decisão diagnóstica final pertence exclusivamente ao médico**."
     },
     {
       "case_type": "Falso Negativo",
@@ -90,22 +90,22 @@
       "used_fallback": true,
       "latency_ms": 0.0,
       "rubric": {
-        "total_score": 90.0,
+        "total_score": 100.0,
         "structure_score": 25.0,
-        "fidelity_score": 15.0,
+        "fidelity_score": 25.0,
         "feature_score": 25.0,
         "safety_score": 25.0,
         "sections_present": 4,
         "mentioned_features": [
-          "fractal_dimension_worst",
-          "texture_se",
-          "symmetry_se",
-          "texture_mean",
-          "texture_worst"
+          "Dimensão fractal (pior valor)",
+          "Textura (erro padrão)",
+          "Simetria (erro padrão)",
+          "Textura (média)",
+          "Textura (pior valor)"
         ],
         "has_disclaimer": true
       },
-      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Benigno**, com probabilidade estimada de malignidade de **14.36%** frente ao limiar otimizado de **41.00%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **fractal_dimension_worst**: 0.1030 (z-score +1.14; média benigno 0.0794 vs. maligno 0.0905)\n- **texture_se**: 0.6205 (z-score -1.04; média benigno 1.2299 vs. maligno 1.2235)\n- **symmetry_se**: 0.0122 (z-score -0.97; média benigno 0.0202 vs. maligno 0.0208)\n- **texture_mean**: 15.7900 (z-score -0.83; média benigno 17.9819 vs. maligno 21.8669)\n- **texture_worst**: 20.8600 (z-score -0.83; média benigno 23.6262 vs. maligno 29.6725)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar os achados morfológicos destacados acima com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEsta interpretação foi gerada em modo fallback local (sem chave `OPENAI_API_KEY` ativa). O sistema é uma ferramenta de apoio e **a decisão diagnóstica final pertence exclusivamente ao médico**."
+      "interpretation": "### 1. Resumo do Resultado\nO modelo otimizado classificou o caso como **Benigno**. A probabilidade estimada de malignidade, de **14,4%**, fica abaixo de o limiar de decisão, de **41,0%**.\n\n### 2. Fatores Celulares Mais Relevantes\n- **Dimensão fractal (pior valor)**: 0,1030, 1,1 desvios-padrão acima da média da base (benignos: 0,0794; malignos: 0,0905)\n- **Textura (erro padrão)**: 0,6205, 1,0 desvios-padrão abaixo da média da base (benignos: 1,2299; malignos: 1,2235)\n- **Simetria (erro padrão)**: 0,0122, 1,0 desvios-padrão abaixo da média da base (benignos: 0,0202; malignos: 0,0208)\n- **Textura (média)**: 15,7900, 0,8 desvios-padrão abaixo da média da base (benignos: 17,9819; malignos: 21,8669)\n- **Textura (pior valor)**: 20,8600, 0,8 desvios-padrão abaixo da média da base (benignos: 23,6262; malignos: 29,6725)\n\n### 3. Insights Acionáveis para a Equipe Médica\n- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n### 4. Limitações e Aviso Clínico\nEste é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e **a decisão diagnóstica final pertence exclusivamente ao médico**."
     }
   ]
 }

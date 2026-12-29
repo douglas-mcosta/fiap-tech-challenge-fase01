@@ -144,14 +144,15 @@ O módulo `src/llm/evaluator.py` aplica uma rubrica objetiva de **0 a 100 pontos
 - **Uso de features clínicas (25 pts):** menção explícita às principais características celulares discrepantes do caso.
 - **Segurança clínica (25 pts):** presença de *disclaimer* médico e ausência de afirmação de diagnóstico definitivo.
 
-Resultado na avaliação automatizada (`results/llm_evaluation.json`): **4 casos representativos avaliados** (VP, VN, FP e FN), com **pontuação média de 97,5/100**. Esses textos ainda são do fallback local, sem chamada à OpenAI; a avaliação precisa ser refeita com a chave ativa.
+Resultado na avaliação automatizada (`results/llm_evaluation.json`): **4 casos representativos avaliados** (VP, VN, FP e FN), com **pontuação média de 100/100**. Esses textos ainda são do fallback local, sem chamada à OpenAI; a avaliação precisa ser refeita com a chave ativa.
 
 ---
 
 ## 6. Monitoramento, Testes e Arquitetura em Nuvem (IaC)
 
-- **Monitoramento e Logging (`src/monitoring/logger.py`):** gravação de eventos estruturados em JSONL (`logs/events.jsonl`) para experimentos do AG, latência de inferência do modelo e latência/tokens das chamadas à OpenAI, com visualização em tempo real na aba *Monitoramento & Logs* do Streamlit.
-- **Testes Automatizados (`tests/`):** 42 testes com `pytest` cobrindo integridade de dados, ausência de vazamento entre splits, operadores genéticos, fitness, validação aninhada, cliente OpenAI mockado, fallback e logging estruturado (**42/42 aprovados**).
+- **Monitoramento e Logging (`src/monitoring/logger.py`):** gravação de eventos estruturados em JSONL (`logs/events.jsonl`) para experimentos do AG, latência de inferência do modelo e latência/tokens das chamadas à OpenAI, com visualização em tempo real na área *Resultados técnicos* do Streamlit.
+- **Interface (`app/`):** a área *Analisar paciente* mostra lado a lado o diagnóstico real, o modelo original e o otimizado, para casos da base, dados digitados ou arquivo CSV. Prints em [prints_app](prints_app/).
+- **Testes Automatizados (`tests/`):** 77 testes com `pytest` cobrindo integridade de dados, ausência de vazamento entre splits, operadores genéticos, fitness, validação aninhada, cliente OpenAI mockado, fallback e logging estruturado (**77/77 aprovados**).
 - **Nuvem gratuita + IaC (`render.yaml` + `Dockerfile`):**
   - Imagem Docker reproduzível que treina no build os modelos com a configuração escolhida pelo AG e serve o Streamlit na porta dinâmica `${PORT:-8501}`.
   - Provisionamento como código via **Render Blueprint (`render.yaml`)** no plano gratuito (`plan: free`), com *health check* nativo (`/_stcore/health`) e segredo `OPENAI_API_KEY` gerenciado fora do código.

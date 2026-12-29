@@ -36,3 +36,6 @@ Thumbs.db
 ~$*.docx
 ~$*.xlsx
 ~$*.pptx
+
+# Testes pessoais do algoritmo genético
+/meu_teste/

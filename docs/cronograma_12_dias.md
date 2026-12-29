@@ -77,7 +77,7 @@
 ### Fase 4 do Cronograma — Interface, Docker e Deploy em Nuvem (Dias 8 e 9)
 
 #### Dia 8 — Interface Streamlit e Containerização Docker
-- [x] Construir interface simples em Streamlit (`app/app.py`) com 4 abas: Diagnóstico & LLM, Experimentos AG, Qualidade LLM e Monitoramento & Logs. *(Elton)*
+- [x] Construir interface simples em Streamlit (`app/app.py`) com 2 áreas: Analisar paciente e Resultados técnicos. *(Elton)*
 - [x] Criar `Dockerfile` e `docker-compose.yml` com build reproduzível. *(Elton)*
 - [ ] Testar a aplicação localmente via `streamlit run app/app.py` e via `docker compose up --build`, capturando prints das telas para o relatório. *(Elton / Davi)*
 

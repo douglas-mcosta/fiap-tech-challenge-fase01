@@ -71,7 +71,12 @@ O método completo, os gráficos, a comparação com busca aleatória e as limit
 
 ## Interface, LLM e monitoramento
 
-O modelo otimizado alimenta uma interface em Streamlit, que mostra a previsão, explica o resultado em linguagem natural e registra o uso.
+A interface em Streamlit tem duas áreas:
+
+- **Analisar paciente:** mostra lado a lado o diagnóstico real, o modelo original e o otimizado. O paciente pode ser um caso da base, dados digitados ou uma linha de um CSV. Um botão explica o resultado em linguagem natural.
+- **Resultados técnicos:** reúne o algoritmo genético, a qualidade das explicações e o monitoramento.
+
+![Tela Analisar paciente](docs/prints_app/1_tres_resultados.jpg)
 
 ```mermaid
 flowchart LR
@@ -112,25 +117,134 @@ Abra **http://localhost:8501**. Sem a chave, o app usa um texto padrão local no
 
 Para refazer a avaliação das explicações: `python -m src.llm.evaluator`. O resultado atual, em `results/llm_evaluation.json`, ainda foi gerado sem a chave da OpenAI.
 
-### Algoritmo genético e testes
+### Algoritmo genético
 
-| Comando | O que faz |
-|---|---|
-| `python src/visualizar.py --modelo regressao_logistica --experimento B --semente 1` | Abre a janela com a evolução ao vivo |
-| `python src/otimizar.py` | Refaz os 3 experimentos (cerca de 1 minuto em um Mac com 10 núcleos) |
-| `python src/comparar.py` | Compara original e otimizado no teste |
-| `python src/gerar_prints.py` | Gera os prints e gráficos do relatório |
-| `python src/gerar_artefatos.py` | Treina os modelos otimizados usados pelo app e pela LLM |
-| `python -m pytest` | Executa os testes automatizados |
+Rode os comandos na raiz do projeto, com o ambiente ativado (`source .venv/bin/activate`).
 
-Validações complementares, opcionais e demoradas. Os resultados já estão salvos no repositório:
+**1. Ver o algoritmo evoluindo, em uma janela.** Não altera nenhum resultado salvo.
 
-| Comando | Tempo aproximado |
-|---|---|
-| `python src/comparar_busca.py` | 20 minutos, com 3 núcleos |
-| `python src/validar_aninhado.py` | 25 minutos, com 5 núcleos |
+Regressão Logística, na execução que venceu:
+
+```bash
+python src/visualizar.py --modelo regressao_logistica --experimento B --semente 1
+```
+
+KNN, na execução que venceu:
+
+```bash
+python src/visualizar.py --modelo knn --experimento C --semente 2
+```
 
 Na janela: espaço pausa, setas para cima e para baixo mudam a velocidade, `S` salva a imagem e `Esc` sai.
+
+**2. Refazer os 3 experimentos.** Leva cerca de 1 minuto em um Mac com 10 núcleos e atualiza `experimentos/genetico/`.
+
+```bash
+python src/otimizar.py
+```
+
+**3. Comparar original e otimizado no teste.**
+
+```bash
+python src/comparar.py
+```
+
+**4. Levar o resultado para o app.** Treina os modelos com a melhor configuração encontrada.
+
+```bash
+python src/gerar_artefatos.py
+```
+
+**5. Testar os seus próprios parâmetros**, sem mexer nos resultados oficiais. Copie a configuração:
+
+```bash
+mkdir -p meu_teste && cp experimentos/genetico/config.json meu_teste/config.json
+```
+
+Edite `meu_teste/config.json` e rode:
+
+```bash
+python src/otimizar.py --config meu_teste/config.json --saida meu_teste
+```
+
+Para ver a sua configuração na janela:
+
+```bash
+python src/visualizar.py --modelo knn --experimento A --semente 1 --config meu_teste/config.json
+```
+
+#### Parâmetros da linha de comando
+
+| Parâmetro | Onde vale | O que faz | Se omitir |
+|---|---|---|---|
+| `--modelo` | `visualizar.py` | Modelo a otimizar: `regressao_logistica` ou `knn` | `knn` |
+| `--experimento` | `visualizar.py` | Qual configuração usar: `A`, `B` ou `C` | `A` |
+| `--semente` | `visualizar.py` | Número que define os sorteios. A mesma semente repete a mesma evolução | `1` |
+| `--config` | `visualizar.py`, `otimizar.py` | Arquivo com os parâmetros do algoritmo | `experimentos/genetico/config.json` |
+| `--saida` | `otimizar.py` | Pasta onde salvar. Obrigatório com `--config` ou `--rapido` | `experimentos/genetico` |
+| `--rapido` | `otimizar.py` | Versão mínima, só para conferir se tudo funciona. O resultado não serve para análise | desligado |
+| `--nucleos` | `visualizar.py`, `otimizar.py` | Núcleos do processador usados. Muda o tempo, não o resultado | 2 na janela; todos menos 2 em `otimizar.py` |
+
+#### Parâmetros do algoritmo (`config.json`)
+
+| Parâmetro | Valor atual | O que significa | Se aumentar |
+|---|---|---|---|
+| `populacao` | 20 ou 50 | Quantas configurações de modelo existem em cada geração | Explora mais opções, mas demora mais |
+| `taxa_de_mutacao` | 0,10 ou 0,30 | Chance de cada gene mudar ao criar um filho | Busca mais variada; em excesso, vira sorteio |
+| `geracoes` | 130 | Limite de gerações | Dá mais tempo para melhorar; quase sempre a parada por `paciencia` vem antes |
+| `paciencia` | 5 | Gerações seguidas sem melhora antes de parar | Insiste mais antes de desistir e demora mais |
+| `sementes` | 1 a 5 | Repetições de cada experimento, com sorteios diferentes | Média mais confiável, com mais tempo de execução |
+
+No arquivo, use ponto nos decimais (`0.10`). Mantenha os nomes `A`, `B` e `C` para poder abrir a configuração na janela.
+
+#### Valores fixos no código
+
+| Valor | O que significa | Onde está |
+|---|---|---|
+| Torneio de 3 | Sorteia 3 indivíduos, e o melhor vira pai ou mãe | `src/genetico/operadores.py` |
+| Cruzamento de 0,9 | Em 90% das vezes os pais trocam genes; nas outras, os filhos começam como cópias | `src/genetico/operadores.py` |
+| Intensidade de 0,15 | Tamanho típico da mudança em genes numéricos: 15% da faixa do gene | `src/genetico/operadores.py` |
+| Elite de 2 | Os 2 melhores passam para a geração seguinte sem mudanças | `src/genetico/algoritmo.py` |
+
+#### Genes: o que o algoritmo procura
+
+| Modelo | Gene | Valores possíveis | O que controla |
+|---|---|---|---|
+| Regressão Logística | `C` | 0,001 a 100 | Liberdade para se ajustar aos dados. Menor é mais simples |
+| Regressão Logística | `penalty` | `l1` ou `l2` | Como os pesos são reduzidos. `l1` pode zerar características |
+| Regressão Logística | `class_weight` | nenhum ou `balanced` | Se compensa haver menos casos malignos |
+| KNN | `n_neighbors` | 1 a 31 | Quantos vizinhos votam |
+| KNN | `weights` | `uniform` ou `distance` | Se vizinhos mais próximos pesam mais |
+| KNN | `p` | 1 a 3 | Como a distância é medida: 1 é Manhattan, 2 é Euclidiana e 3 é Minkowski |
+| Os dois | `limiar` | 0,20 a 0,80 | Probabilidade a partir da qual o caso é maligno. Menor detecta mais malignos, com mais alarmes falsos |
+
+#### Validações complementares
+
+Opcionais e demoradas. Os resultados já estão salvos no repositório.
+
+Comparação com busca aleatória, cerca de 20 minutos com 3 núcleos:
+
+```bash
+python src/comparar_busca.py --nucleos 3
+```
+
+Validação cruzada aninhada, cerca de 25 minutos com 5 núcleos:
+
+```bash
+python src/validar_aninhado.py --nucleos 5
+```
+
+### Testes e prints
+
+```bash
+python -m pytest
+```
+
+Para refazer os prints e gráficos do relatório:
+
+```bash
+python src/gerar_prints.py
+```
 
 ### Docker
 
@@ -150,7 +264,7 @@ O workflow `.github/workflows/docker-publish.yml` publica a imagem `tech-challen
 
 ```text
 .
-├── app/app.py                  # interface (Streamlit)
+├── app/                        # interface (Streamlit)
 ├── database/data.csv           # base de dados
 ├── docs/                       # relatório técnico e cronograma
 ├── experimentos/genetico/      # resultados, gráficos e prints
@@ -160,6 +274,7 @@ O workflow `.github/workflows/docker-publish.yml` publica a imagem `tech-challen
 ├── specs/                      # requisitos, design e tarefas
 ├── src/
 │   ├── genetico/               # algoritmo genético
+│   ├── diagnostico/            # regras do app: três resultados e validação de entradas
 │   ├── baseline/               # modelos originais usados pelo app
 │   ├── llm/                    # prompts, integração com a OpenAI e avaliação
 │   ├── monitoring/             # logs estruturados

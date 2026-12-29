@@ -1,6 +1,7 @@
 """Cliente OpenAI para interpretação de diagnósticos em linguagem natural."""
 
 import os
+import re
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -9,6 +10,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from src.diagnostico.rotulos import numero, porcentagem, rotulo
 from src.llm.prompts import SYSTEM_PROMPT_CLINICO, build_diagnostic_prompt
 from src.monitoring.logger import log_llm_call
 
@@ -59,31 +61,45 @@ def extract_top_deviating_features(
     return deviations[:top_k]
 
 
+def traduzir(top_features: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Troca o nome da coluna pelo nome em português, usado no texto e na rubrica."""
+    return [{**f, "feature": rotulo(f["feature"])} for f in top_features]
+
+
+def _sem_segredos(texto: str, api_key: str | None) -> str:
+    """Remove chaves da OpenAI de uma mensagem de erro antes de gravá-la no log."""
+    if api_key:
+        texto = texto.replace(api_key, "[chave removida]")
+    return re.sub(r"sk-[^\s'\",.}]+", "[chave removida]", texto)
+
+
 def _build_local_fallback_explanation(
     prediction_label: str,
     probability_malignant: float,
     threshold: float,
     top_features: list[dict[str, Any]],
 ) -> str:
-    """Explicação determinística de fallback caso OPENAI_API_KEY não esteja configurada."""
+    """Texto padrão, usado quando a OpenAI não está disponível."""
     itens = "\n".join(
-        f"- **{f['feature']}**: {f['value']:.4f} (z-score {f['z_score']:+.2f}; "
-        f"média benigno {f['mean_benign']:.4f} vs. maligno {f['mean_malignant']:.4f})"
+        f"- **{f['feature']}**: {numero(f['value'])}, {numero(abs(f['z_score']), 1)} desvios-padrão "
+        f"{'acima' if f['z_score'] >= 0 else 'abaixo'} da média da base "
+        f"(benignos: {numero(f['mean_benign'])}; malignos: {numero(f['mean_malignant'])})"
         for f in top_features
     )
+    comparacao = "atinge" if probability_malignant >= threshold else "fica abaixo de"
     return (
         f"### 1. Resumo do Resultado\n"
-        f"O modelo otimizado classificou o caso como **{prediction_label}**, com probabilidade estimada "
-        f"de malignidade de **{probability_malignant * 100:.2f}%** frente ao limiar otimizado de "
-        f"**{threshold * 100:.2f}%**.\n\n"
+        f"O modelo otimizado classificou o caso como **{prediction_label}**. A probabilidade estimada de "
+        f"malignidade, de **{porcentagem(probability_malignant)}**, {comparacao} o limiar de decisão, "
+        f"de **{porcentagem(threshold)}**.\n\n"
         f"### 2. Fatores Celulares Mais Relevantes\n"
         f"{itens}\n\n"
         f"### 3. Insights Acionáveis para a Equipe Médica\n"
-        f"- Correlacionar os achados morfológicos destacados acima com exames de imagem e histórico clínico.\n"
+        f"- Correlacionar as características destacadas com exames de imagem e histórico clínico.\n"
         f"- Em casos próximos ao limiar ou com classificação maligna, priorizar revisão anatomopatológica.\n\n"
         f"### 4. Limitações e Aviso Clínico\n"
-        f"Esta interpretação foi gerada em modo fallback local (sem chave `OPENAI_API_KEY` ativa). "
-        f"O sistema é uma ferramenta de apoio e **a decisão diagnóstica final pertence exclusivamente ao médico**."
+        f"Este é um texto padrão, gerado sem a OpenAI. O sistema é uma ferramenta de apoio, e "
+        f"**a decisão diagnóstica final pertence exclusivamente ao médico**."
     )
 
 
@@ -105,7 +121,7 @@ class ClinicalLLMInterpreter:
             return self._client
         if not self.api_key or self.api_key.startswith("sk-sua-chave"):
             return None
-        self._client = OpenAI(api_key=self.api_key)
+        self._client = OpenAI(api_key=self.api_key, timeout=30, max_retries=1)
         return self._client
 
     def interpret(
@@ -195,7 +211,7 @@ class ClinicalLLMInterpreter:
                 prompt_tokens=None,
                 completion_tokens=None,
                 success=False,
-                error=str(exc),
+                error=_sem_segredos(str(exc), self.api_key),
             )
             content = _build_local_fallback_explanation(
                 prediction_label, probability_malignant, threshold, top_features

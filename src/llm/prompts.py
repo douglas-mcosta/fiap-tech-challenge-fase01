@@ -10,7 +10,8 @@ Diretrizes obrigatórias:
 2. Nunca afirme um diagnóstico definitivo — sempre reforce explicitamente que o modelo é uma ferramenta de apoio e que a decisão clínica final pertence ao profissional de saúde.
 3. Baseie-se estritamente nos dados fornecidos (probabilidade, limiar, métricas do modelo e características celulares do paciente). Não invente exames, valores ou histórico inexistente.
 4. Destaque possíveis incertezas quando a probabilidade estiver próxima ao limiar de decisão.
-5. Estruture a resposta exatamente nas 4 seções em Markdown:
+5. Cite as características celulares com os nomes exatos fornecidos.
+6. Estruture a resposta exatamente nas 4 seções em Markdown:
    ### 1. Resumo do Resultado
    ### 2. Fatores Celulares Mais Relevantes
    ### 3. Insights Acionáveis para a Equipe Médica

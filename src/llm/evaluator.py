@@ -8,7 +8,7 @@ import joblib
 
 from src.baseline.data_loader import RAIZ_PROJETO, carregar_splits
 from src.genetico.predicao import predict_with_threshold
-from src.llm.interpreter import ClinicalLLMInterpreter, extract_top_deviating_features
+from src.llm.interpreter import ClinicalLLMInterpreter, extract_top_deviating_features, traduzir
 
 REQUIRED_SECTIONS = [
     "### 1. Resumo do Resultado",
@@ -35,9 +35,9 @@ def evaluate_interpretation_text(
 
     # 2. Fidelidade ao diagnóstico e probabilidade (25 pts)
     label_ok = expected_label.lower() in lower_text
-    prob_str_dot = f"{expected_prob_pct:.1f}"
-    prob_str_comma = prob_str_dot.replace(".", ",")
-    prob_ok = (prob_str_dot in text) or (prob_str_comma in text) or (f"{round(expected_prob_pct)}%" in text)
+    aceitas = {f"{expected_prob_pct:.1f}", f"{expected_prob_pct:.2f}", str(round(expected_prob_pct))}
+    citadas = {n.replace(",", ".") for n in re.findall(r"(\d+(?:[.,]\d+)?)\s*%", text)}
+    prob_ok = bool(aceitas & citadas)
     fidelity_score = (15.0 if label_ok else 0.0) + (10.0 if prob_ok else 0.0)
 
     # 3. Referência às features celulares relevantes (25 pts)
@@ -94,7 +94,7 @@ def run_llm_quality_evaluation(model_name: str = "logistic_regression") -> dict[
         row = splits.x_test.iloc[pos]
         pred_label = "Maligno" if preds[pos] == 1 else "Benigno"
         prob = float(probs[pos])
-        top_feats = extract_top_deviating_features(row, splits.x_train, splits.y_train, top_k=5)
+        top_feats = traduzir(extract_top_deviating_features(row, splits.x_train, splits.y_train, top_k=5))
 
         resp = interpreter.interpret(
             model_name=model_name,
